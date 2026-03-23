@@ -1,0 +1,387 @@
+use chrono::{DateTime, Utc};
+use gloo_file::{Blob, ObjectUrl};
+use leptos::prelude::codee::string::JsonSerdeCodec;
+use leptos::prelude::*;
+use leptos_use::storage::use_local_storage;
+use serde::{Deserialize, Serialize};
+use std::cmp::{Ordering, Reverse};
+use uuid::Uuid;
+use wasm_bindgen::prelude::*;
+use wasm_bindgen_futures::JsFuture;
+use wasm_bindgen_futures::spawn_local;
+use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
+
+const EXPORT_FILENAME: &str = "data.json";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Item {
+    created_at: DateTime<Utc>,
+    data: String,
+    id: Uuid,
+    is_hidden: RwSignal<bool>,
+}
+
+impl Item {
+    fn new(data: &str) -> Self {
+        Self {
+            created_at: Utc::now(),
+            data: data.to_string(),
+            id: Uuid::new_v4(),
+            is_hidden: RwSignal::new(false),
+        }
+    }
+}
+
+impl Ord for Item {
+    fn cmp(&self, other: &Self) -> Ordering {
+        // Compare solely based on the 'data' field
+        self.data.cmp(&other.data)
+    }
+}
+
+impl PartialOrd for Item {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl PartialEq for Item {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Item {}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+struct AppState {
+    items: Vec<Item>,
+    // other stuff worth persisting
+}
+
+// impl AppState {
+//     fn hidden(&self) -> Vec<Item> {
+//         self.items
+//             .into_iter()
+//             .filter(|n| !n.is_hidden.get())
+//             .collect()
+//     }
+// }
+
+fn copy_text(x: &str) {
+    let text_to_copy = x.to_string();
+    spawn_local(async move {
+        let window = window().expect("should have a window in this context");
+        let navigator = window.navigator();
+
+        let clipboard = navigator.clipboard();
+
+        // The write_text method returns a Promise, which is converted to a JsFuture
+        let promise = clipboard.write_text(&text_to_copy);
+
+        // Await the promise result
+        match JsFuture::from(promise).await {
+            Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
+            // Ok(_) => console::log_1(&format!("Copied text to clipboard: {}", &text_to_copy).into()),
+            Err(err) => console::error_1(&format!("Failed to copy text: {:?}", err).into()),
+        }
+    });
+}
+
+/// A List representing the contents of the clipboard manager.
+#[component]
+pub fn List() -> impl IntoView {
+    let (state, set_state, _dispose) =
+        use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
+
+    let on_copy_item = move |ev| {
+        let text_to_copy = event_target_value(&ev);
+        copy_text(&text_to_copy);
+    };
+
+    let show_hidden = RwSignal::new(false);
+
+    // let on_hide_item = move |ev| {
+    //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
+    //         set_state.update(|s| {
+    //             if let Some(x) = s.items.iter_mut().find(|i| i.id == id) {
+    //                 x.is_hidden.set(true);
+    //             }
+    //         });
+    //     }
+    // };
+
+    // let on_show_item = move |ev| {
+    //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
+    //         set_state.update(|s| {
+    //             if let Some(x) = s.items.iter_mut().find(|i| i.id == id) {
+    //                 x.is_hidden.set(false);
+    //             }
+    //         });
+    //     }
+    // };
+
+    let on_dispose = move |_| {
+        _dispose();
+    };
+
+    /*let on_toggle_hidden_status_for_item = move |ev| {
+        let text = event_target_value(&ev);
+        set_state.update(|s| {
+            let x = Item::new(&text);
+            if let Some(mut y) = s.take(&x) {
+                y.is_hidden = !y.is_hidden;
+                _ = s.insert(y);
+            }
+        });
+    };*/
+
+    /*let on_cut_item = move |ev| {
+        let text_to_cut = event_target_value(&ev);
+
+        set_state.update(|s| {
+            // new stuff
+            //
+
+            // _ = s.remove(&text_to_cut);
+            let x = Item::new(&text_to_cut);
+            if let Some(mut y) = s.take(&x) {
+                y.is_hidden = true;
+                _ = s.insert(y);
+            }
+
+            //
+            // end new stuff
+
+            _ = s.names.remove(&text_to_cut);
+            console::log_1(&format!("Removed item: {}", &text_to_cut).into());
+        });
+        copy_text(&text_to_cut);
+    };*/
+
+    let on_clear_items = move |_| {
+        set_state.update(|s| s.items.clear());
+    };
+
+    let on_clear_hidden_items = move |_| {
+        set_state.update(|s| s.items.retain(|x| !x.is_hidden.get()));
+    };
+
+    let count_entries = move || {
+        state
+            .read()
+            .items
+            .iter()
+            .filter(|&x| !x.is_hidden.get())
+            .count()
+    };
+
+    let on_export_items = move |_| {
+        // TODO: how important are async and spawn_local here?
+        spawn_local(async move {
+            console::log_1(&JsValue::from_str("Exporting!"));
+            let exportable = serde_json::to_string(&state.get());
+            match exportable {
+                Ok(json_string) => {
+                    console::log_1(&JsValue::from_str(&json_string));
+
+                    // let encoded = urlencoding::encode(&json_string);
+                    // let data_uri = format!("data:application/json;charset=utf-8,{}", encoded);
+                    // let json_str = serde_json::to_string(&state.get().names).map_err(|e| e.to_string())?;
+                    /*let json_str = serde_json::to_string(&state.get().items)
+                    .map_err(|e| e.to_string())
+                    .unwrap();*/
+
+                    // let object_url = create_object_url_from_string(&json_str);
+                    let blob =
+                        Blob::new_with_options(json_string.as_str(), Some("application/json"));
+                    let object_url = ObjectUrl::from(blob);
+
+                    // 3. Create anchor, 4. Simulate click
+                    let window = web_sys::window().expect("should have a window in this context");
+                    let document = window.document().unwrap();
+                    let link = document.create_element("a").unwrap();
+                    match link.dyn_into::<HtmlAnchorElement>() {
+                        Ok(link) => {
+                            link.set_href(object_url.as_ref());
+                            link.set_download(EXPORT_FILENAME);
+                            link.click();
+
+                            link.remove();
+                        }
+                        Err(e) => {
+                            console::error_1(
+                                &format!("Failed to create download link: {:?}", e).into(),
+                            );
+                        }
+                    };
+                    // console::log_1(&JsValue::from_str("Exporting!"));
+                }
+                Err(e) => {
+                    console::error_1(&format!("Failed to read text: {:?}", e).into());
+                }
+            };
+
+            /*let array = js_sys::Uint8Array::from(text_bytes.as_slice());
+            let blob_parts = js_sys::Array::new();
+            blob_parts.push(&array);
+
+            let mut blob_property_bag = BlobPropertyBag::new();
+            blob_property_bag.type_("text/plain");
+
+            let blob = Blob::new_with_u8_array_sequence_and_options(
+                &blob_parts,
+                &blob_property_bag
+            ).expect("Failed to create blob");
+
+                    // 2. Create an object URL
+            let url = Url::create_object_url_with_blob(&blob).expect("Failed to create object URL");
+
+            // 3. Create a link element and trigger download
+            let link = document.create_element("a").expect("Failed to create anchor element");
+            link.set_attribute("href", &url).expect("Failed to set href");
+            link.set_attribute("download", "my_download_file.txt").expect("Failed to set download attribute");
+
+            // Append to body and click
+            document.body().expect("body not found").append_child(&link).expect("Failed to append link");
+            link.dyn_ref::<web_sys::HtmlElement>().expect("Failed to cast to HtmlElement").click();
+
+            // Cleanup: remove link and revoke object URL
+            document.body().expect("body not found").remove_child(&link).expect("Failed to remove link");
+            Url::revoke_object_url(&url).expect("Failed to revoke object URL");
+            */
+        });
+    };
+
+    let on_paste_item = move |_| {
+        spawn_local(async move {
+            let window = window().expect("should have a window in this context");
+            let navigator = window.navigator();
+            let clipboard = navigator.clipboard();
+            let promise = clipboard.read_text();
+
+            // Await the promise result
+            match JsFuture::from(promise).await {
+                Ok(x) => {
+                    console::log_1(&JsValue::from_str("Text read from clipboard!"));
+                    if let Some(pasted) = x.as_string() {
+                        set_state.update(|s| {
+                            // No blanks
+                            if pasted.is_empty() {
+                                return;
+                            }
+
+                            let item = Item::new(&pasted);
+                            s.items.retain(|x| x.data != pasted);
+                            _ = s.items.push(item);
+                            // _ = s.items.insert(item);
+
+                            s.items.sort_by_key(|x| Reverse(x.created_at));
+                            // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
+                        });
+                    }
+                }
+                Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
+            }
+        });
+    };
+
+    let handle_files_upload = move |ev| {
+        let input: HtmlInputElement = event_target(&ev);
+        if let Some(files) = input.files() {
+            // Iterate over files and process them
+            for i in 0..files.length() {
+                if let Some(file) = files.get(i) {
+                    log::info!("Selected file: {}", file.name());
+                    console::log_1(&JsValue::from_str(&format!(
+                        "Tried to upload file: {}",
+                        file.name()
+                    )));
+                }
+            }
+        }
+    };
+
+    /*
+         let handle_input = move |ev: web_sys::Event| {
+           let target = event_target_text(&ev);
+           set_content.set(target);
+       };
+    */
+
+    let filtered_items = move || {
+        if show_hidden.get() {
+            state.get().items
+        } else {
+            state
+                .get()
+                .items
+                .into_iter()
+                .filter(|n| !n.is_hidden.get())
+                .collect()
+        }
+    };
+
+    view! {
+        <div class="buttons">
+            <button on:click=on_paste_item>"Paste"</button>
+            <label>
+                <input type="checkbox" bind:checked=show_hidden />
+                "Show hidden"
+            </label>
+        </div>
+
+        <h2>"Entries ("{count_entries}")"</h2>
+        <dl>
+            <For
+                each=filtered_items
+                key=|item| item.id
+                children=move |item: Item| {
+                    view! {
+                        <dt>{item.data.clone()}</dt>
+                        <dd>
+                            <Show when=move || !item.is_hidden.get()>
+                                <button
+                                    class="text-button"
+                                    on:click=move |_| {
+                                        set_state.update(|_| item.is_hidden.set(true))
+                                    }
+                                >
+                                    "Hide"
+                                </button>
+
+                                <button
+                                    class="text-button"
+                                    on:click=on_copy_item
+                                    prop:value=item.data.clone()
+                                >
+                                    "Copy"
+                                </button>
+                            </Show>
+
+                            <Show when=move || item.is_hidden.get()>
+                                <button
+                                    class="text-button"
+                                    on:click=move |_| {
+                                        set_state.update(|_| item.is_hidden.set(false))
+                                    }
+                                >
+                                    "Show"
+                                </button>
+                            </Show>
+                        </dd>
+                    }
+                }
+            />
+        </dl>
+
+        <details>
+            <summary>"Advanced"</summary>
+            <button on:click=on_clear_items>"Clear"</button>
+            <button on:click=on_export_items>"Export"</button>
+            <button on:click=on_dispose>"Debug delete"</button>
+            <button on:click=on_clear_hidden_items>"Clear hidden only"</button>
+            <input type="file" on:change=handle_files_upload multiple />
+        </details>
+    }
+}

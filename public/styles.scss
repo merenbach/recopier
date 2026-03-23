@@ -1,0 +1,110 @@
+/* --------------------- Open Props --------------------------- */
+
+/* the props */
+//@import "https://unpkg.com/open-props";
+
+/* optional imports that use the props */
+//@import "https://unpkg.com/open-props/normalize.min.css";
+//@import "https://unpkg.com/open-props/buttons.min.css";
+
+@import "normalize";
+@import "mosaic";
+
+/* ------------------------------------------------------------ */
+
+:root {
+  --attr-text: #111;
+  /* --attr-bgcolor: yellow; */
+  --attr-bgcolor: #bebebe;
+  --attr-link: #11e;
+  --attr-vlink: #7e117e;
+  --attr-alink: #e11;
+}
+
+/* html {
+    font-family: 'Rubik', sans-serif;
+} */
+
+body {
+  font-size: 1.6rem;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+  line-height: 1.4;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-align: center;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+p,
+button {
+  margin: var(--size-6);
+}
+
+body>picture,
+button {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  margin: 2rem;
+}
+
+ul {
+  flex-basis: 100%;
+}
+
+li button {
+  display: inline-block;
+}
+
+.edit-field {
+  display: none;
+}
+
+.text-button {
+  display: inline-block;
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  color: var(--attr-link);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.text-button:active {
+  color: var(--attr-alink);
+}
+
+/*.text-button::before {
+  content: "[ ";
+  color: var(--attr-text);
+}
+
+.text-button::after {
+  content: " ]";
+  color: var(--attr-text);
+}*/
