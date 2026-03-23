@@ -38,7 +38,7 @@ const EXPORT_FILENAME: &str = "data.json";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Item {
     created_at: DateTime<Utc>,
-    touched_at: DateTime<Utc>,
+    touched_at: RwSignal<DateTime<Utc>>,
     data: String,
     id: Uuid,
     is_hidden: RwSignal<bool>,
@@ -48,7 +48,7 @@ impl Item {
     fn new(data: &str) -> Self {
         Self {
             created_at: Utc::now(),
-            touched_at: Utc::now(),
+            touched_at: RwSignal::new(Utc::now()),
             data: data.to_string(),
             id: Uuid::new_v4(),
             is_hidden: RwSignal::new(false),
@@ -56,11 +56,11 @@ impl Item {
     }
 }
 
-impl Item {
-    fn touch(&mut self) {
-        self.touched_at = Utc::now()
-    }
-}
+// impl Item {
+//     fn touch(&mut self) {
+//         self.touched_at = Utc::now()
+//     }
+// }
 
 impl Ord for Item {
     fn cmp(&self, other: &Self) -> Ordering {
@@ -306,7 +306,7 @@ pub fn List() -> impl IntoView {
                             _ = s.items.push(item);
                             // _ = s.items.insert(item);
 
-                            s.items.sort_by_key(|x| Reverse(x.touched_at));
+                            s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
                             // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
                         });
                     }
@@ -390,9 +390,12 @@ pub fn List() -> impl IntoView {
                                 <button
                                     class="text-button"
                                     on:click=move |_| {
-                                        set_state.update(|_| item.is_hidden.set(true))
+                                        set_state
+                                            .update(|s| {
+                                                item.touched_at.set(Utc::now());
+                                                s.items.sort_by_key(|x| Reverse(x.touched_at.get()))
+                                            })
                                     }
-                                    prop:value=item.data.clone()
                                 >
                                     "Touch"
                                 </button>
