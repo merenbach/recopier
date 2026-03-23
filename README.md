@@ -33,6 +33,7 @@ rustflags = ["--cfg=web_sys_unstable_apis"]
 
 ## TODO
 
+- Allow reversing order
 - Add move-to-top ("touch") functionality that updates the date
 - Add search field?
 - Allow sorting alphabetically?

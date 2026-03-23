@@ -38,6 +38,7 @@ const EXPORT_FILENAME: &str = "data.json";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Item {
     created_at: DateTime<Utc>,
+    touched_at: DateTime<Utc>,
     data: String,
     id: Uuid,
     is_hidden: RwSignal<bool>,
@@ -47,10 +48,17 @@ impl Item {
     fn new(data: &str) -> Self {
         Self {
             created_at: Utc::now(),
+            touched_at: Utc::now(),
             data: data.to_string(),
             id: Uuid::new_v4(),
             is_hidden: RwSignal::new(false),
         }
+    }
+}
+
+impl Item {
+    fn touch(&mut self) {
+        self.touched_at = Utc::now()
     }
 }
 
@@ -298,7 +306,7 @@ pub fn List() -> impl IntoView {
                             _ = s.items.push(item);
                             // _ = s.items.insert(item);
 
-                            s.items.sort_by_key(|x| Reverse(x.created_at));
+                            s.items.sort_by_key(|x| Reverse(x.touched_at));
                             // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
                         });
                     }
@@ -361,8 +369,7 @@ pub fn List() -> impl IntoView {
                 children=move |item: Item| {
                     view! {
                         <li>
-                            {item.data.clone()}
-                            <Show when=move || !item.is_hidden.get()>
+                            {item.data.clone()} <Show when=move || !item.is_hidden.get()>
                                 <button
                                     class="text-button"
                                     on:click=move |_| {
@@ -379,8 +386,17 @@ pub fn List() -> impl IntoView {
                                 >
                                     "Copy"
                                 </button>
-                            </Show>
-                            <Show when=move || item.is_hidden.get()>
+
+                                <button
+                                    class="text-button"
+                                    on:click=move |_| {
+                                        set_state.update(|_| item.is_hidden.set(true))
+                                    }
+                                    prop:value=item.data.clone()
+                                >
+                                    "Touch"
+                                </button>
+                            </Show> <Show when=move || item.is_hidden.get()>
                                 <button
                                     class="text-button"
                                     on:click=move |_| {
