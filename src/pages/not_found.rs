@@ -22,7 +22,7 @@
 
 use leptos::prelude::*;
 
-/// 404 Not Found Page
+/// Page not found (HTTP error 404)
 #[component]
 pub fn NotFound() -> impl IntoView {
     view! {
