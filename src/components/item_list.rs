@@ -354,14 +354,14 @@ pub fn List() -> impl IntoView {
         </div>
 
         <h2>"Entries ("{count_entries}")"</h2>
-        <dl>
+        <ul>
             <For
                 each=filtered_items
                 key=|item| item.id
                 children=move |item: Item| {
                     view! {
-                        <dt>{item.data.clone()}</dt>
-                        <dd>
+                        <li>
+                            {item.data.clone()}
                             <Show when=move || !item.is_hidden.get()>
                                 <button
                                     class="text-button"
@@ -380,7 +380,6 @@ pub fn List() -> impl IntoView {
                                     "Copy"
                                 </button>
                             </Show>
-
                             <Show when=move || item.is_hidden.get()>
                                 <button
                                     class="text-button"
@@ -391,11 +390,11 @@ pub fn List() -> impl IntoView {
                                     "Show"
                                 </button>
                             </Show>
-                        </dd>
+                        </li>
                     }
                 }
             />
-        </dl>
+        </ul>
 
         <details>
             <summary>"Advanced"</summary>

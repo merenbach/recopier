@@ -46,15 +46,15 @@ pub fn Home() -> impl IntoView {
             }
         }>
 
-            <div class="container">
+            <main>
 
-                <h1>"Welcome to Réplique"</h1>
+                <h1>"Recopier"</h1>
 
                 <div class="buttons-wrapper">
                     <List />
                 </div>
 
-            </div>
+            </main>
         </ErrorBoundary>
     }
 }

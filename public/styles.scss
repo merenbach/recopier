@@ -21,10 +21,6 @@
   --attr-alink: #e11;
 }
 
-/* html {
-    font-family: 'Rubik', sans-serif;
-} */
-
 body {
   font-size: 1.6rem;
   max-width: 42rem;
@@ -33,60 +29,11 @@ body {
   line-height: 1.4;
 }
 
-.container {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-}
-
-.buttons {
-  display: flex;
-  justify-content: space-evenly;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-align: center;
-  margin: 0 auto;
-  padding: 2rem;
-}
-
-p,
-button {
-  margin: var(--size-6);
-}
-
-body>picture,
-button {
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
-  margin: 2rem;
-}
-
-ul {
-  flex-basis: 100%;
-}
-
-li button {
-  display: inline-block;
-}
-
-.edit-field {
-  display: none;
-}
-
 .text-button {
   display: inline-block;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 0 0 0 0.5em;
 
   color: var(--attr-link);
   font-family: inherit;
@@ -98,13 +45,3 @@ li button {
 .text-button:active {
   color: var(--attr-alink);
 }
-
-/*.text-button::before {
-  content: "[ ";
-  color: var(--attr-text);
-}
-
-.text-button::after {
-  content: " ]";
-  color: var(--attr-text);
-}*/
