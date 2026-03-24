@@ -85,18 +85,21 @@ impl Eq for Entry {}
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
     items: BTreeSet<Entry>,
+
     reverse: bool,
+    show_hidden: bool,
+    trim_spaces: bool,
     // other stuff worth persisting
 }
 
 impl AppState {
-    fn filtered(self, reverse: bool, show_all: bool) -> Vec<Entry> {
+    fn filtered(self) -> Vec<Entry> {
         let items = self
             .items
             .into_iter()
-            .filter(|n| show_all || !n.is_hidden.get());
+            .filter(|n| self.show_hidden || !n.is_hidden.get());
 
-        if reverse {
+        if self.reverse {
             items.rev().collect()
         } else {
             items.collect()
@@ -134,10 +137,6 @@ pub fn List() -> impl IntoView {
         let text_to_copy = event_target_value(&ev);
         copy_text(&text_to_copy);
     };
-
-    let show_hidden = RwSignal::new(false);
-    let reverse_sort = RwSignal::new(false);
-    let trim_spaces = RwSignal::new(false);
 
     // let on_hide_item = move |ev| {
     //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
@@ -341,7 +340,7 @@ pub fn List() -> impl IntoView {
                 Ok(x) => {
                     console::log_1(&JsValue::from_str("Text read from clipboard!"));
                     if let Some(pasted) = x.as_string() {
-                        let trimmed = if trim_spaces.get() {
+                        let trimmed = if state.with(|s| s.trim_spaces) {
                             pasted.trim()
                         } else {
                             &pasted
@@ -452,28 +451,54 @@ pub fn List() -> impl IntoView {
     */
 
     // TODO: can we do the reversal (if any) here?
-    let filtered_items = move || state.get().filtered(reverse_sort.get(), show_hidden.get());
+    let filtered_items = move || state.get().filtered();
 
     // let reverse_sort_direction = move |_| {
     //     set_state.update(|s| {
     //         s.reverse = true;
     //     })
     // };
+    let on_set_show_hidden = move |ev| {
+        let checked = event_target_checked(&ev);
+        set_state.update(|s| s.show_hidden = checked);
+    };
+
+    let on_set_reverse = move |ev| {
+        let checked = event_target_checked(&ev);
+        set_state.update(|s| s.reverse = checked);
+    };
+
+    let on_set_trim_spaces = move |ev| {
+        let checked = event_target_checked(&ev);
+        set_state.update(|s| s.trim_spaces = checked);
+    };
 
     view! {
         <div class="buttons">
             <button on:click=on_paste_item>"Paste"</button>
             <label>
-                <input type="checkbox" bind:checked=show_hidden />
+                <input
+                    type="checkbox"
+                    on:change=on_set_show_hidden
+                    prop:checked=move || state.get().show_hidden
+                />
                 "Show hidden"
             </label>
             <label>
-                <input type="checkbox" bind:checked=reverse_sort />
+                <input
+                    type="checkbox"
+                    on:change=on_set_reverse
+                    prop:checked=move || state.get().reverse
+                />
                 // <input type="checkbox" bind:checked=state.get().reverse />
                 "Reverse sort"
             </label>
             <label>
-                <input type="checkbox" bind:checked=trim_spaces />
+                <input
+                    type="checkbox"
+                    on:change=on_set_trim_spaces
+                    prop:checked=move || state.get().trim_spaces
+                />
                 // <input type="checkbox" bind:checked=state.get().reverse />
                 "Trim spaces on paste"
             </label>
