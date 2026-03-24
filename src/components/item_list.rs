@@ -197,6 +197,22 @@ pub fn List() -> impl IntoView {
         copy_text(&text_to_cut);
     };*/
 
+    let on_hide_all = move |_| {
+        set_state.update(|s| {
+            for x in &s.items {
+                x.is_hidden.set(true);
+            }
+        });
+    };
+
+    let on_show_all = move |_| {
+        set_state.update(|s| {
+            for x in &s.items {
+                x.is_hidden.set(false);
+            }
+        });
+    };
+
     let on_clear_items = move |_| {
         set_state.update(|s| s.items.clear());
     };
@@ -476,6 +492,8 @@ pub fn List() -> impl IntoView {
         <details>
             <summary>"Advanced"</summary>
             <button on:click=on_clear_items>"Clear"</button>
+            <button on:click=on_hide_all>"Hide all"</button>
+            <button on:click=on_show_all>"Show all"</button>
             <button on:click=on_export_items>"Export"</button>
             <button on:click=on_dispose>"Debug delete"</button>
             <button on:click=on_clear_hidden_items>"Clear hidden only"</button>
