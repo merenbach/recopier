@@ -301,14 +301,15 @@ pub fn List() -> impl IntoView {
                 Ok(x) => {
                     console::log_1(&JsValue::from_str("Text read from clipboard!"));
                     if let Some(pasted) = x.as_string() {
+                        let trimmed = pasted.trim();
                         set_state.update(|s| {
                             // No blanks
-                            if pasted.is_empty() {
+                            if trimmed.is_empty() {
                                 return;
                             }
 
-                            let item = Entry::new(&pasted);
-                            s.items.retain(|x| x.data != pasted);
+                            let item = Entry::new(&trimmed);
+                            s.items.retain(|x| x.data != trimmed);
                             // _ = s.items.push(item);
                             _ = s.items.insert(item);
 
