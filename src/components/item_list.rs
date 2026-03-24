@@ -21,7 +21,8 @@
 // SOFTWARE.
 
 use chrono::{DateTime, Utc};
-use gloo_file::{Blob, ObjectUrl};
+use gloo_file::futures::{read_as_bytes, read_as_text};
+use gloo_file::{Blob, FileList, ObjectUrl};
 use leptos::prelude::codee::string::JsonSerdeCodec;
 use leptos::prelude::*;
 use leptos_use::storage::use_local_storage;
@@ -217,7 +218,7 @@ pub fn List() -> impl IntoView {
         // TODO: how important are async and spawn_local here?
         spawn_local(async move {
             console::log_1(&JsValue::from_str("Exporting!"));
-            let exportable = serde_json::to_string(&state.get());
+            let exportable = serde_json::to_string(&state.get().items);
             match exportable {
                 Ok(json_string) => {
                     console::log_1(&JsValue::from_str(&json_string));
@@ -341,7 +342,7 @@ pub fn List() -> impl IntoView {
                 set_state.update(|s| {
                     if let Some(mut x) = s.items.take(&item) {
                         x.id = Uuid::now_v7();
-                        s.items.insert(x);
+                        _ = s.items.insert(x);
                     }
                 });
             }
@@ -351,18 +352,40 @@ pub fn List() -> impl IntoView {
 
     let handle_files_upload = move |ev| {
         let input: HtmlInputElement = event_target(&ev);
-        if let Some(files) = input.files() {
-            // Iterate over files and process them
-            for i in 0..files.length() {
-                if let Some(file) = files.get(i) {
-                    log::info!("Selected file: {}", file.name());
+        spawn_local(async move {
+            if let Some(file_list) = input.files() {
+                let files: FileList = file_list.into();
+                // Iterate over selected files
+                for file in files.iter() {
                     console::log_1(&JsValue::from_str(&format!(
-                        "Tried to upload file: {}",
+                        "Processing file: {}",
                         file.name()
                     )));
+                    match read_as_text(file).await {
+                        Ok(data) => {
+                            console::log_1(&JsValue::from_str(&format!(
+                                "Successfully read {} bytes. Content: {}",
+                                data.len(),
+                                data,
+                            )));
+                            let import: Vec<Entry> = serde_json::from_str(&data).unwrap();
+                            set_state.update(|s| {
+                                for e in import {
+                                    _ = s.items.replace(e);
+                                }
+                            });
+                            input.set_value("");
+                        }
+                        Err(e) => {
+                            console::log_1(&JsValue::from_str(&format!(
+                                "Error reading file: {:?}",
+                                e
+                            )));
+                        }
+                    }
                 }
             }
-        }
+        });
     };
 
     /*

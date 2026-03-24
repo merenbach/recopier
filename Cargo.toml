@@ -9,7 +9,7 @@ edition = "2024"
 chrono = { version = "0.4.44", features = ["serde"] }
 console_error_panic_hook = "0.1"
 console_log = "1"
-gloo-file = "0.3.0"
+gloo-file = { version = "0.3.0", features = ["futures"] }
 leptos = { version = "0.8", features = ["csr"] }
 leptos_meta = { version = "0.8" }
 leptos_router = { version = "0.8" }
