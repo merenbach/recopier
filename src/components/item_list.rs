@@ -86,18 +86,24 @@ impl Eq for Item {}
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
     items: Vec<Item>,
-    // reverse: bool,
+    reverse: bool,
     // other stuff worth persisting
 }
 
-// impl AppState {
-//     fn hidden(&self) -> Vec<Item> {
-//         self.items
-//             .into_iter()
-//             .filter(|n| !n.is_hidden.get())
-//             .collect()
-//     }
-// }
+impl AppState {
+    fn filtered(self, reverse: bool, show_all: bool) -> Vec<Item> {
+        let items = self
+            .items
+            .into_iter()
+            .filter(|n| show_all || !n.is_hidden.get());
+
+        if reverse {
+            items.rev().collect()
+        } else {
+            items.collect()
+        }
+    }
+}
 
 fn copy_text(x: &str) {
     let text_to_copy = x.to_string();
@@ -342,19 +348,7 @@ pub fn List() -> impl IntoView {
     */
 
     // TODO: can we do the reversal (if any) here?
-    let filtered_items = move || {
-        let items = state
-            .get()
-            .items
-            .into_iter()
-            .filter(|n| show_hidden.get() || !n.is_hidden.get());
-        let items2: Vec<Item> = if reverse_sort.get() {
-            items.rev().collect()
-        } else {
-            items.collect()
-        };
-        items2
-    };
+    let filtered_items = move || state.get().filtered(reverse_sort.get(), show_hidden.get());
 
     // let reverse_sort_direction = move |_| {
     //     set_state.update(|s| {
