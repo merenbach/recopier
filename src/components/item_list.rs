@@ -322,6 +322,27 @@ pub fn List() -> impl IntoView {
         });
     };
 
+    let on_touch_item = move |ev| {
+        let input = event_target_value(&ev);
+
+        match Uuid::try_parse(&input) {
+            Ok(id) => {
+                let item = Item {
+                    id: id,
+                    ..Default::default()
+                };
+
+                set_state.update(|s| {
+                    if let Some(mut x) = s.items.take(&item) {
+                        x.id = Uuid::now_v7();
+                        s.items.insert(x);
+                    }
+                });
+            }
+            Err(e) => console::error_1(&format!("Failed to touch item: {:?}", e).into()),
+        }
+    };
+
     let handle_files_upload = move |ev| {
         let input: HtmlInputElement = event_target(&ev);
         if let Some(files) = input.files() {
@@ -392,6 +413,14 @@ pub fn List() -> impl IntoView {
                                     prop:value=item.data.clone()
                                 >
                                     "Copy"
+                                </button>
+
+                                <button
+                                    class="text-button"
+                                    on:click=on_touch_item
+                                    prop:value=item.id.to_string()
+                                >
+                                    "Touch"
                                 </button>
 
                             </Show> <Show when=move || item.is_hidden.get()>
