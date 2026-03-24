@@ -136,6 +136,7 @@ pub fn List() -> impl IntoView {
 
     let show_hidden = RwSignal::new(false);
     let reverse_sort = RwSignal::new(false);
+    let trim_spaces = RwSignal::new(false);
 
     // let on_hide_item = move |ev| {
     //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
@@ -301,7 +302,11 @@ pub fn List() -> impl IntoView {
                 Ok(x) => {
                     console::log_1(&JsValue::from_str("Text read from clipboard!"));
                     if let Some(pasted) = x.as_string() {
-                        let trimmed = pasted.trim();
+                        let trimmed = if trim_spaces.get() {
+                            pasted.trim()
+                        } else {
+                            &pasted
+                        };
                         set_state.update(|s| {
                             // No blanks
                             if trimmed.is_empty() {
@@ -387,6 +392,11 @@ pub fn List() -> impl IntoView {
                 <input type="checkbox" bind:checked=reverse_sort />
                 // <input type="checkbox" bind:checked=state.get().reverse />
                 "Reverse sort"
+            </label>
+            <label>
+                <input type="checkbox" bind:checked=trim_spaces />
+                // <input type="checkbox" bind:checked=state.get().reverse />
+                "Trim spaces"
             </label>
         </div>
 
