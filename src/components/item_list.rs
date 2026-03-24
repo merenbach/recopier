@@ -419,7 +419,7 @@ pub fn List() -> impl IntoView {
             <label>
                 <input type="checkbox" bind:checked=trim_spaces />
                 // <input type="checkbox" bind:checked=state.get().reverse />
-                "Trim spaces"
+                "Trim spaces on paste"
             </label>
         </div>
 
