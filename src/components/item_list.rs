@@ -231,6 +231,26 @@ pub fn List() -> impl IntoView {
     };
 
     let is_empty = move || state.get().items.is_empty();
+    let is_empty_shown = move || {
+        state
+            .get()
+            .items
+            .into_iter()
+            .filter(|x| !x.is_hidden.get())
+            .peekable()
+            .peek()
+            .is_none()
+    };
+    let is_empty_hidden = move || {
+        state
+            .get()
+            .items
+            .into_iter()
+            .filter(|x| x.is_hidden.get())
+            .peekable()
+            .peek()
+            .is_none()
+    };
 
     let on_export_items = move |_| {
         // TODO: how important are async and spawn_local here?
@@ -345,6 +365,24 @@ pub fn List() -> impl IntoView {
                 Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
             }
         });
+    };
+
+    let on_delete_item = move |ev| {
+        let input = event_target_value(&ev);
+
+        match Uuid::try_parse(&input) {
+            Ok(id) => {
+                let item = Entry {
+                    id: id,
+                    ..Default::default()
+                };
+
+                set_state.update(|s| {
+                    _ = s.items.remove(&item);
+                });
+            }
+            Err(e) => console::error_1(&format!("Failed to delete item: {:?}", e).into()),
+        }
     };
 
     let on_touch_item = move |ev| {
@@ -484,6 +522,14 @@ pub fn List() -> impl IntoView {
                                 >
                                     "Show"
                                 </button>
+
+                                <button
+                                    class="text-button"
+                                    on:click=on_delete_item
+                                    prop:value=item.id.to_string()
+                                >
+                                    "Delete"
+                                </button>
                             </Show>
                         </li>
                     }
@@ -496,18 +542,18 @@ pub fn List() -> impl IntoView {
             <button on:click=on_clear_items prop:disabled=is_empty>
                 "Clear"
             </button>
-            <button on:click=on_hide_all prop:disabled=is_empty>
+            <button on:click=on_hide_all prop:disabled=is_empty_shown>
                 "Hide all"
             </button>
-            <button on:click=on_show_all prop:disabled=is_empty>
+            <button on:click=on_show_all prop:disabled=is_empty_hidden>
                 "Show all"
             </button>
             <button on:click=on_export_items prop:disabled=is_empty>
                 "Export"
             </button>
             <button on:click=on_dispose>"Debug delete"</button>
-            <button on:click=on_clear_hidden_items prop:disabled=is_empty>
-                "Clear hidden only"
+            <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
+                "Clear hidden"
             </button>
             <input type="file" on:change=handle_files_upload multiple />
         </details>
