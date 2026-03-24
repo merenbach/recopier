@@ -37,14 +37,14 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 const EXPORT_FILENAME: &str = "data.json";
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-struct Item {
+struct Entry {
     // created_at: DateTime<Utc>,
     data: String,
     id: Uuid,
     is_hidden: RwSignal<bool>,
 }
 
-impl Item {
+impl Entry {
     fn new(data: &str) -> Self {
         Self {
             // created_at: Utc::now(),
@@ -55,41 +55,41 @@ impl Item {
     }
 }
 
-// impl Item {
+// impl Entry {
 //     fn touch(&mut self) {
 //         self.touched_at = Utc::now()
 //     }
 // }
 
-impl Ord for Item {
+impl Ord for Entry {
     fn cmp(&self, other: &Self) -> Ordering {
         self.id.cmp(&other.id)
     }
 }
 
-impl PartialOrd for Item {
+impl PartialOrd for Entry {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl PartialEq for Item {
+impl PartialEq for Entry {
     fn eq(&self, other: &Self) -> bool {
         self.cmp(other) == Ordering::Equal
     }
 }
 
-impl Eq for Item {}
+impl Eq for Entry {}
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
-    items: BTreeSet<Item>,
+    items: BTreeSet<Entry>,
     reverse: bool,
     // other stuff worth persisting
 }
 
 impl AppState {
-    fn filtered(self, reverse: bool, show_all: bool) -> Vec<Item> {
+    fn filtered(self, reverse: bool, show_all: bool) -> Vec<Entry> {
         let items = self
             .items
             .into_iter()
@@ -164,7 +164,7 @@ pub fn List() -> impl IntoView {
     /*let on_toggle_hidden_status_for_item = move |ev| {
         let text = event_target_value(&ev);
         set_state.update(|s| {
-            let x = Item::new(&text);
+            let x = Entry::new(&text);
             if let Some(mut y) = s.take(&x) {
                 y.is_hidden = !y.is_hidden;
                 _ = s.insert(y);
@@ -180,7 +180,7 @@ pub fn List() -> impl IntoView {
             //
 
             // _ = s.remove(&text_to_cut);
-            let x = Item::new(&text_to_cut);
+            let x = Entry::new(&text_to_cut);
             if let Some(mut y) = s.take(&x) {
                 y.is_hidden = true;
                 _ = s.insert(y);
@@ -307,7 +307,7 @@ pub fn List() -> impl IntoView {
                                 return;
                             }
 
-                            let item = Item::new(&pasted);
+                            let item = Entry::new(&pasted);
                             s.items.retain(|x| x.data != pasted);
                             // _ = s.items.push(item);
                             _ = s.items.insert(item);
@@ -327,7 +327,7 @@ pub fn List() -> impl IntoView {
 
         match Uuid::try_parse(&input) {
             Ok(id) => {
-                let item = Item {
+                let item = Entry {
                     id: id,
                     ..Default::default()
                 };
@@ -394,7 +394,7 @@ pub fn List() -> impl IntoView {
             <For
                 each=filtered_items
                 key=|item| item.id
-                children=move |item: Item| {
+                children=move |item: Entry| {
                     view! {
                         <li>
                             {item.data.clone()} <Show when=move || !item.is_hidden.get()>
