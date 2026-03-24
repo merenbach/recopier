@@ -27,6 +27,7 @@ use leptos::prelude::*;
 use leptos_use::storage::use_local_storage;
 use serde::{Deserialize, Serialize};
 use std::cmp::{Ordering, Reverse};
+use std::collections::BTreeSet;
 use uuid::Uuid;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -35,10 +36,9 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 const EXPORT_FILENAME: &str = "data.json";
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct Item {
-    created_at: DateTime<Utc>,
-    touched_at: RwSignal<DateTime<Utc>>,
+    // created_at: DateTime<Utc>,
     data: String,
     id: Uuid,
     is_hidden: RwSignal<bool>,
@@ -47,10 +47,9 @@ struct Item {
 impl Item {
     fn new(data: &str) -> Self {
         Self {
-            created_at: Utc::now(),
-            touched_at: RwSignal::new(Utc::now()),
+            // created_at: Utc::now(),
             data: data.to_string(),
-            id: Uuid::new_v4(),
+            id: Uuid::now_v7(),
             is_hidden: RwSignal::new(false),
         }
     }
@@ -64,8 +63,7 @@ impl Item {
 
 impl Ord for Item {
     fn cmp(&self, other: &Self) -> Ordering {
-        // Compare solely based on the 'data' field
-        self.data.cmp(&other.data)
+        self.id.cmp(&other.id)
     }
 }
 
@@ -85,7 +83,7 @@ impl Eq for Item {}
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
-    items: Vec<Item>,
+    items: BTreeSet<Item>,
     reverse: bool,
     // other stuff worth persisting
 }
@@ -311,10 +309,10 @@ pub fn List() -> impl IntoView {
 
                             let item = Item::new(&pasted);
                             s.items.retain(|x| x.data != pasted);
-                            _ = s.items.push(item);
-                            // _ = s.items.insert(item);
+                            // _ = s.items.push(item);
+                            _ = s.items.insert(item);
 
-                            s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
+                            // s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
                             // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
                         });
                     }
@@ -396,18 +394,6 @@ pub fn List() -> impl IntoView {
                                     "Copy"
                                 </button>
 
-                                <button
-                                    class="text-button"
-                                    on:click=move |_| {
-                                        set_state
-                                            .update(|s| {
-                                                item.touched_at.set(Utc::now());
-                                                s.items.sort_by_key(|x| Reverse(x.touched_at.get()))
-                                            })
-                                    }
-                                >
-                                    "Touch"
-                                </button>
                             </Show> <Show when=move || item.is_hidden.get()>
                                 <button
                                     class="text-button"
