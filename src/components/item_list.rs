@@ -42,7 +42,7 @@ struct Entry {
     // created_at: DateTime<Utc>,
     data: String,
     id: Uuid,
-    is_hidden: RwSignal<bool>,
+    is_hidden: bool,
 }
 
 impl Entry {
@@ -51,7 +51,7 @@ impl Entry {
             // created_at: Utc::now(),
             data: data.to_string(),
             id: Uuid::now_v7(),
-            is_hidden: RwSignal::new(false),
+            is_hidden: false,
         }
     }
 }
@@ -97,7 +97,7 @@ impl AppState {
         let items = self
             .items
             .into_values()
-            .filter(|n| self.show_hidden || !n.is_hidden.get());
+            .filter(|n| self.show_hidden || !n.is_hidden);
 
         if self.reverse {
             items.rev().collect()
@@ -141,8 +141,8 @@ pub fn List() -> impl IntoView {
     let on_hide_item = move |ev| {
         if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
             set_state.update(|s| {
-                if let Some(x) = s.items.get(&id) {
-                    x.is_hidden.set(true);
+                if let Some(x) = s.items.get_mut(&id) {
+                    x.is_hidden = true;
                 }
             });
         }
@@ -151,8 +151,8 @@ pub fn List() -> impl IntoView {
     let on_show_item = move |ev| {
         if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
             set_state.update(|s| {
-                if let Some(x) = s.items.get(&id) {
-                    x.is_hidden.set(false);
+                if let Some(x) = s.items.get_mut(&id) {
+                    x.is_hidden = false;
                 }
             });
         }
@@ -198,16 +198,16 @@ pub fn List() -> impl IntoView {
 
     let on_hide_all = move |_| {
         set_state.update(|s| {
-            for x in s.items.values() {
-                x.is_hidden.set(true);
+            for x in s.items.values_mut() {
+                x.is_hidden = true;
             }
         });
     };
 
     let on_show_all = move |_| {
         set_state.update(|s| {
-            for x in s.items.values() {
-                x.is_hidden.set(false);
+            for x in s.items.values_mut() {
+                x.is_hidden = false;
             }
         });
     };
@@ -217,7 +217,7 @@ pub fn List() -> impl IntoView {
     };
 
     let on_clear_hidden_items = move |_| {
-        set_state.update(|s| s.items.retain(|_, x| !x.is_hidden.get()));
+        set_state.update(|s| s.items.retain(|_, x| !x.is_hidden));
     };
 
     let count_entries = move || {
@@ -225,7 +225,7 @@ pub fn List() -> impl IntoView {
             .read()
             .items
             .values()
-            .filter(|&x| !x.is_hidden.get())
+            .filter(|&x| !x.is_hidden)
             .count()
     };
 
@@ -235,7 +235,7 @@ pub fn List() -> impl IntoView {
             .get()
             .items
             .values()
-            .filter(|x| !x.is_hidden.get())
+            .filter(|x| !x.is_hidden)
             .peekable()
             .peek()
             .is_none()
@@ -245,7 +245,7 @@ pub fn List() -> impl IntoView {
             .get()
             .items
             .values()
-            .filter(|x| x.is_hidden.get())
+            .filter(|x| x.is_hidden)
             .peekable()
             .peek()
             .is_none()
@@ -498,11 +498,11 @@ pub fn List() -> impl IntoView {
         <ul>
             <For
                 each=filtered_items
-                key=|item| item.id
+                key=|item| (item.id, item.is_hidden)
                 children=move |item: Entry| {
                     view! {
                         <li>
-                            {item.data.clone()} <Show when=move || !item.is_hidden.get()>
+                            {item.data.clone()} <Show when=move || !item.is_hidden>
                                 <button
                                     class="text-button"
                                     on:click=on_hide_item
@@ -527,7 +527,7 @@ pub fn List() -> impl IntoView {
                                     "Touch"
                                 </button>
 
-                            </Show> <Show when=move || item.is_hidden.get()>
+                            </Show> <Show when=move || item.is_hidden>
                                 <button
                                     class="text-button"
                                     on:click=on_show_item
