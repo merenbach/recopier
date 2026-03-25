@@ -28,7 +28,7 @@ use leptos::prelude::*;
 use leptos_use::storage::use_local_storage;
 use serde::{Deserialize, Serialize};
 use std::cmp::{Ordering, Reverse};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -84,7 +84,7 @@ impl Eq for Entry {}
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
-    items: BTreeSet<Entry>,
+    items: BTreeMap<Uuid, Entry>,
 
     reverse: bool,
     show_hidden: bool,
@@ -96,7 +96,7 @@ impl AppState {
     fn filtered(self) -> Vec<Entry> {
         let items = self
             .items
-            .into_iter()
+            .into_values()
             .filter(|n| self.show_hidden || !n.is_hidden.get());
 
         if self.reverse {
@@ -198,7 +198,7 @@ pub fn List() -> impl IntoView {
 
     let on_hide_all = move |_| {
         set_state.update(|s| {
-            for x in &s.items {
+            for x in s.items.values() {
                 x.is_hidden.set(true);
             }
         });
@@ -206,7 +206,7 @@ pub fn List() -> impl IntoView {
 
     let on_show_all = move |_| {
         set_state.update(|s| {
-            for x in &s.items {
+            for x in s.items.values() {
                 x.is_hidden.set(false);
             }
         });
@@ -217,14 +217,14 @@ pub fn List() -> impl IntoView {
     };
 
     let on_clear_hidden_items = move |_| {
-        set_state.update(|s| s.items.retain(|x| !x.is_hidden.get()));
+        set_state.update(|s| s.items.retain(|_, x| !x.is_hidden.get()));
     };
 
     let count_entries = move || {
         state
             .read()
             .items
-            .iter()
+            .values()
             .filter(|&x| !x.is_hidden.get())
             .count()
     };
@@ -234,7 +234,7 @@ pub fn List() -> impl IntoView {
         state
             .get()
             .items
-            .into_iter()
+            .values()
             .filter(|x| !x.is_hidden.get())
             .peekable()
             .peek()
@@ -244,7 +244,7 @@ pub fn List() -> impl IntoView {
         state
             .get()
             .items
-            .into_iter()
+            .values()
             .filter(|x| x.is_hidden.get())
             .peekable()
             .peek()
@@ -352,9 +352,9 @@ pub fn List() -> impl IntoView {
                             }
 
                             let item = Entry::new(&trimmed);
-                            s.items.retain(|x| x.data != trimmed);
+                            s.items.retain(|_, x| x.data != trimmed);
                             // _ = s.items.push(item);
-                            _ = s.items.insert(item);
+                            _ = s.items.insert(item.id, item);
 
                             // s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
                             // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
@@ -371,13 +371,8 @@ pub fn List() -> impl IntoView {
 
         match Uuid::try_parse(&input) {
             Ok(id) => {
-                let item = Entry {
-                    id: id,
-                    ..Default::default()
-                };
-
                 set_state.update(|s| {
-                    _ = s.items.remove(&item);
+                    _ = s.items.remove(&id);
                 });
             }
             Err(e) => console::error_1(&format!("Failed to delete item: {:?}", e).into()),
@@ -389,15 +384,10 @@ pub fn List() -> impl IntoView {
 
         match Uuid::try_parse(&input) {
             Ok(id) => {
-                let item = Entry {
-                    id: id,
-                    ..Default::default()
-                };
-
                 set_state.update(|s| {
-                    if let Some(mut x) = s.items.take(&item) {
+                    if let Some(mut x) = s.items.remove(&id) {
                         x.id = Uuid::now_v7();
-                        _ = s.items.insert(x);
+                        _ = s.items.insert(x.id, x);
                     }
                 });
             }
@@ -426,7 +416,7 @@ pub fn List() -> impl IntoView {
                             let import: Vec<Entry> = serde_json::from_str(&data).unwrap();
                             set_state.update(|s| {
                                 for e in import {
-                                    _ = s.items.replace(e);
+                                    _ = s.items.insert(e.id, e);
                                 }
                             });
                             input.set_value("");
