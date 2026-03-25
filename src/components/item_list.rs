@@ -506,7 +506,27 @@ pub fn List() -> impl IntoView {
                 children=move |(item_id, item)| {
                     view! {
                         <li class="entry">
-                            {item.data.clone()} <Show when=move || !item.is_hidden>
+                            {item.data.clone()}
+                            <Show
+                                when=move || !item.is_hidden
+                                fallback=move || {
+                                    view! {
+                                        <button
+                                            on:click=on_show_item
+                                            prop:value=item_id.to_string()
+                                        >
+                                            "Show"
+                                        </button>
+
+                                        <button
+                                            on:click=on_delete_item
+                                            prop:value=item_id.to_string()
+                                        >
+                                            "Delete"
+                                        </button>
+                                    }
+                                }
+                            >
                                 <button on:click=on_hide_item prop:value=item_id.to_string()>
                                     "Hide"
                                 </button>
@@ -517,15 +537,6 @@ pub fn List() -> impl IntoView {
 
                                 <button on:click=on_touch_item prop:value=item_id.to_string()>
                                     "Touch"
-                                </button>
-
-                            </Show> <Show when=move || item.is_hidden>
-                                <button on:click=on_show_item prop:value=item_id.to_string()>
-                                    "Show"
-                                </button>
-
-                                <button on:click=on_delete_item prop:value=item_id.to_string()>
-                                    "Delete"
                                 </button>
                             </Show>
                         </li>
