@@ -134,8 +134,12 @@ pub fn List() -> impl IntoView {
         use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
 
     let on_copy_item = move |ev| {
-        let text_to_copy = event_target_value(&ev);
-        copy_text(&text_to_copy);
+        let input = event_target_value(&ev);
+        if let Some(id) = Uuid::try_parse(&input).ok() {
+            if let Some(item) = state.get().items.get(&id) {
+                copy_text(&item.data);
+            }
+        }
     };
 
     let on_hide_item = move |ev| {
@@ -514,7 +518,7 @@ pub fn List() -> impl IntoView {
                                 <button
                                     class="text-button"
                                     on:click=on_copy_item
-                                    prop:value=item.data.clone()
+                                    prop:value=item_id.to_string()
                                 >
                                     "Copy"
                                 </button>
