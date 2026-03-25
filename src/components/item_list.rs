@@ -138,25 +138,25 @@ pub fn List() -> impl IntoView {
         copy_text(&text_to_copy);
     };
 
-    // let on_hide_item = move |ev| {
-    //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
-    //         set_state.update(|s| {
-    //             if let Some(x) = s.items.iter_mut().find(|i| i.id == id) {
-    //                 x.is_hidden.set(true);
-    //             }
-    //         });
-    //     }
-    // };
+    let on_hide_item = move |ev| {
+        if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
+            set_state.update(|s| {
+                if let Some(x) = s.items.get(&id) {
+                    x.is_hidden.set(true);
+                }
+            });
+        }
+    };
 
-    // let on_show_item = move |ev| {
-    //     if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
-    //         set_state.update(|s| {
-    //             if let Some(x) = s.items.iter_mut().find(|i| i.id == id) {
-    //                 x.is_hidden.set(false);
-    //             }
-    //         });
-    //     }
-    // };
+    let on_show_item = move |ev| {
+        if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
+            set_state.update(|s| {
+                if let Some(x) = s.items.get(&id) {
+                    x.is_hidden.set(false);
+                }
+            });
+        }
+    };
 
     let on_dispose = move |_| {
         _dispose();
@@ -505,9 +505,8 @@ pub fn List() -> impl IntoView {
                             {item.data.clone()} <Show when=move || !item.is_hidden.get()>
                                 <button
                                     class="text-button"
-                                    on:click=move |_| {
-                                        set_state.update(|_| item.is_hidden.set(true))
-                                    }
+                                    on:click=on_hide_item
+                                    prop:value=item.id.to_string()
                                 >
                                     "Hide"
                                 </button>
@@ -531,9 +530,8 @@ pub fn List() -> impl IntoView {
                             </Show> <Show when=move || item.is_hidden.get()>
                                 <button
                                     class="text-button"
-                                    on:click=move |_| {
-                                        set_state.update(|_| item.is_hidden.set(false))
-                                    }
+                                    on:click=on_show_item
+                                    prop:value=item.id.to_string()
                                 >
                                     "Show"
                                 </button>
