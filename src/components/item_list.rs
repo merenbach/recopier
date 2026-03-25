@@ -417,10 +417,11 @@ pub fn List() -> impl IntoView {
                                 data.len(),
                                 data,
                             )));
-                            let import: Vec<Entry> = serde_json::from_str(&data).unwrap();
+                            let import: BTreeMap<Uuid, Entry> =
+                                serde_json::from_str(&data).unwrap();
                             set_state.update(|s| {
-                                for e in import {
-                                    _ = s.items.insert(e.id, e);
+                                for (_, entry) in import {
+                                    _ = s.items.insert(entry.id, entry);
                                 }
                             });
                             input.set_value("");
