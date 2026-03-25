@@ -505,46 +505,26 @@ pub fn List() -> impl IntoView {
                 key=|(_, item)| (item.id, item.is_hidden)
                 children=move |(item_id, item)| {
                     view! {
-                        <li>
+                        <li class="entry">
                             {item.data.clone()} <Show when=move || !item.is_hidden>
-                                <button
-                                    class="text-button"
-                                    on:click=on_hide_item
-                                    prop:value=item_id.to_string()
-                                >
+                                <button on:click=on_hide_item prop:value=item_id.to_string()>
                                     "Hide"
                                 </button>
 
-                                <button
-                                    class="text-button"
-                                    on:click=on_copy_item
-                                    prop:value=item_id.to_string()
-                                >
+                                <button on:click=on_copy_item prop:value=item_id.to_string()>
                                     "Copy"
                                 </button>
 
-                                <button
-                                    class="text-button"
-                                    on:click=on_touch_item
-                                    prop:value=item_id.to_string()
-                                >
+                                <button on:click=on_touch_item prop:value=item_id.to_string()>
                                     "Touch"
                                 </button>
 
                             </Show> <Show when=move || item.is_hidden>
-                                <button
-                                    class="text-button"
-                                    on:click=on_show_item
-                                    prop:value=item_id.to_string()
-                                >
+                                <button on:click=on_show_item prop:value=item_id.to_string()>
                                     "Show"
                                 </button>
 
-                                <button
-                                    class="text-button"
-                                    on:click=on_delete_item
-                                    prop:value=item_id.to_string()
-                                >
+                                <button on:click=on_delete_item prop:value=item_id.to_string()>
                                     "Delete"
                                 </button>
                             </Show>
