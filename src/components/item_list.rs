@@ -93,11 +93,11 @@ struct AppState {
 }
 
 impl AppState {
-    fn filtered(self) -> Vec<Entry> {
+    fn filtered(self) -> BTreeMap<Uuid, Entry> {
         let items = self
             .items
-            .into_values()
-            .filter(|n| self.show_hidden || !n.is_hidden);
+            .into_iter()
+            .filter(|(_, n)| self.show_hidden || !n.is_hidden);
 
         if self.reverse {
             items.rev().collect()
@@ -498,15 +498,15 @@ pub fn List() -> impl IntoView {
         <ul>
             <For
                 each=filtered_items
-                key=|item| (item.id, item.is_hidden)
-                children=move |item: Entry| {
+                key=|(_, item)| (item.id, item.is_hidden)
+                children=move |(item_id, item)| {
                     view! {
                         <li>
                             {item.data.clone()} <Show when=move || !item.is_hidden>
                                 <button
                                     class="text-button"
                                     on:click=on_hide_item
-                                    prop:value=item.id.to_string()
+                                    prop:value=item_id.to_string()
                                 >
                                     "Hide"
                                 </button>
@@ -522,7 +522,7 @@ pub fn List() -> impl IntoView {
                                 <button
                                     class="text-button"
                                     on:click=on_touch_item
-                                    prop:value=item.id.to_string()
+                                    prop:value=item_id.to_string()
                                 >
                                     "Touch"
                                 </button>
@@ -531,7 +531,7 @@ pub fn List() -> impl IntoView {
                                 <button
                                     class="text-button"
                                     on:click=on_show_item
-                                    prop:value=item.id.to_string()
+                                    prop:value=item_id.to_string()
                                 >
                                     "Show"
                                 </button>
@@ -539,7 +539,7 @@ pub fn List() -> impl IntoView {
                                 <button
                                     class="text-button"
                                     on:click=on_delete_item
-                                    prop:value=item.id.to_string()
+                                    prop:value=item_id.to_string()
                                 >
                                     "Delete"
                                 </button>
