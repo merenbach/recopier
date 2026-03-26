@@ -40,6 +40,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   list-style-type: none;
+  padding: 0;
 }
 
 .text-buttons button,
@@ -51,9 +52,14 @@ body {
 
   color: var(--attr-link);
   font-family: inherit;
-  font-size: smaller;
+  font-size: inherit;
   cursor: pointer;
   text-decoration: underline;
+}
+
+.entries .text-buttons button,
+.text-buttons input[type="file"]::file-selector-button {
+  font-size: smaller;
 }
 
 .text-buttons button:active,

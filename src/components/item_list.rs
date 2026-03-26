@@ -427,9 +427,8 @@ pub fn List() -> impl IntoView {
         set_state.update(|s| s.show_hidden = checked);
     };
 
-    let on_set_reverse = move |ev| {
-        let checked = event_target_checked(&ev);
-        set_state.update(|s| s.reverse = checked);
+    let on_reverse_list = move |_| {
+        set_state.update(|s| s.reverse = !s.reverse);
     };
 
     let on_set_trim_spaces = move |ev| {
@@ -438,8 +437,16 @@ pub fn List() -> impl IntoView {
     };
 
     view! {
+        <h2>"Entries ("{count_entries}")"</h2>
+        <menu class="text-buttons">
+            <li>
+                <button on:click=on_paste_item>"Paste"</button>
+            </li>
+            <li>
+                <button on:click=on_reverse_list>"Reverse"</button>
+            </li>
+        </menu>
         <div class="buttons">
-            <button on:click=on_paste_item>"Paste"</button>
             <label>
                 <input
                     type="checkbox"
@@ -447,15 +454,6 @@ pub fn List() -> impl IntoView {
                     prop:checked=move || state.get().show_hidden
                 />
                 "Show hidden"
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    on:change=on_set_reverse
-                    prop:checked=move || state.get().reverse
-                />
-                // <input type="checkbox" bind:checked=state.get().reverse />
-                "Reverse sort"
             </label>
             <label>
                 <input
@@ -468,7 +466,6 @@ pub fn List() -> impl IntoView {
             </label>
         </div>
 
-        <h2>"Entries ("{count_entries}")"</h2>
         <dl class="entries">
             <For
                 each=filtered_items
