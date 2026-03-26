@@ -34,7 +34,7 @@ rustflags = ["--cfg=web_sys_unstable_apis"]
 ## TODO
 
 - Add more errors and make errors more consistent, logging more effectively
-- Allow reversing order
+- Should I move reversing back to a checkbox?
 - Add move-to-top ("touch") functionality that updates the date
 - Add search field?
 - Allow sorting alphabetically?

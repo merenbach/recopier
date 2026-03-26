@@ -57,6 +57,11 @@ body {
   text-decoration: underline;
 }
 
+.text-buttons button[disabled],
+.text-buttons button[disabled]:active {
+  color: gray;
+}
+
 .entries .text-buttons button,
 .text-buttons input[type="file"]::file-selector-button {
   font-size: smaller;
