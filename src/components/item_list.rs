@@ -443,7 +443,7 @@ pub fn List() -> impl IntoView {
                 <button on:click=on_paste_item>"Paste"</button>
             </li>
             <li>
-                <button on:click=on_reverse_list>"Reverse"</button>
+                <button on:click=on_reverse_list>"Reverse order"</button>
             </li>
         </menu>
         <div class="buttons">
