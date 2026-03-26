@@ -39,16 +39,16 @@ const EXPORT_FILENAME: &str = "data.json";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Entry {
-    // created_at: DateTime<Utc>,
-    data: String,
+    created_at: DateTime<Utc>,
+    text: String,
     is_hidden: bool,
 }
 
 impl Entry {
-    fn new(data: &str) -> Self {
+    fn new(text: &str) -> Self {
         Self {
-            // created_at: Utc::now(),
-            data: data.to_string(),
+            created_at: Utc::now(),
+            text: text.to_string(),
             is_hidden: false,
         }
     }
@@ -109,7 +109,7 @@ pub fn List() -> impl IntoView {
         let input = event_target_value(&ev);
         if let Some(id) = Uuid::try_parse(&input).ok() {
             if let Some(item) = state.get().items.get(&id) {
-                copy_text(&item.data);
+                copy_text(&item.text);
             }
         }
     };
@@ -326,12 +326,12 @@ pub fn List() -> impl IntoView {
                             }
 
                             let item = Entry::new(&trimmed);
-                            s.items.retain(|_, x| x.data != trimmed);
+                            s.items.retain(|_, x| x.text != trimmed);
                             // _ = s.items.push(item);
                             _ = s.items.insert(Uuid::now_v7(), item);
 
                             // s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
-                            // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
+                            // s.dedup_by_key(|x| x.text); // not so useful with retain() call above
                         });
                     }
                 }
@@ -476,7 +476,7 @@ pub fn List() -> impl IntoView {
                 children=move |(item_id, item)| {
                     view! {
                         <li class="entry">
-                            {item.data.clone()}
+                            {item.text.clone()}
                             <Show
                                 when=move || !item.is_hidden
                                 fallback=move || {
