@@ -477,7 +477,7 @@ pub fn List() -> impl IntoView {
                     view! {
                         <dt>{item.text.clone()}</dt>
                         <dd>
-                            <menu>
+                            <menu class="text-buttons">
                                 <Show
                                     when=move || !item.is_hidden
                                     fallback=move || {
@@ -538,23 +538,39 @@ pub fn List() -> impl IntoView {
 
         <details>
             <summary>"Advanced"</summary>
-            <button on:click=on_clear_items prop:disabled=is_empty>
-                "Clear"
-            </button>
-            <button on:click=on_hide_all prop:disabled=is_empty_shown>
-                "Hide all"
-            </button>
-            <button on:click=on_show_all prop:disabled=is_empty_hidden>
-                "Show all"
-            </button>
-            <button on:click=on_export_items prop:disabled=is_empty>
-                "Export"
-            </button>
-            <button on:click=on_dispose>"Debug delete"</button>
-            <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
-                "Clear hidden"
-            </button>
-            <input type="file" on:change=handle_files_upload multiple />
+            <menu class="text-buttons">
+                <li>
+                    <button on:click=on_clear_items prop:disabled=is_empty>
+                        "Clear"
+                    </button>
+                </li>
+                <li>
+                    <button on:click=on_hide_all prop:disabled=is_empty_shown>
+                        "Hide all"
+                    </button>
+                </li>
+                <li>
+                    <button on:click=on_show_all prop:disabled=is_empty_hidden>
+                        "Show all"
+                    </button>
+                </li>
+                <li>
+                    <button on:click=on_export_items prop:disabled=is_empty>
+                        "Export"
+                    </button>
+                </li>
+                <li>
+                    <button on:click=on_dispose>"Debug delete"</button>
+                </li>
+                <li>
+                    <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
+                        "Clear hidden"
+                    </button>
+                </li>
+                <li>
+                    <input type="file" on:change=handle_files_upload multiple />
+                </li>
+            </menu>
         </details>
     }
 }
