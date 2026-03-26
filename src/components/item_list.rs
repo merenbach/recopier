@@ -469,51 +469,72 @@ pub fn List() -> impl IntoView {
         </div>
 
         <h2>"Entries ("{count_entries}")"</h2>
-        <ul>
+        <dl class="entries">
             <For
                 each=filtered_items
                 key=|(item_id, item)| (item_id.to_string(), item.is_hidden)
                 children=move |(item_id, item)| {
                     view! {
-                        <li class="entry">
-                            {item.text.clone()}
-                            <Show
-                                when=move || !item.is_hidden
-                                fallback=move || {
-                                    view! {
-                                        <button
-                                            on:click=on_show_item
-                                            prop:value=item_id.to_string()
-                                        >
-                                            "Show"
-                                        </button>
+                        <dt>{item.text.clone()}</dt>
+                        <dd>
+                            <menu>
+                                <Show
+                                    when=move || !item.is_hidden
+                                    fallback=move || {
+                                        view! {
+                                            <li>
+                                                <button
+                                                    on:click=on_show_item
+                                                    prop:value=item_id.to_string()
+                                                >
+                                                    "Show"
+                                                </button>
+                                            </li>
 
-                                        <button
-                                            on:click=on_delete_item
-                                            prop:value=item_id.to_string()
-                                        >
-                                            "Delete"
-                                        </button>
+                                            <li>
+                                                <button
+                                                    on:click=on_delete_item
+                                                    prop:value=item_id.to_string()
+                                                >
+                                                    "Delete"
+                                                </button>
+                                            </li>
+                                        }
                                     }
-                                }
-                            >
-                                <button on:click=on_hide_item prop:value=item_id.to_string()>
-                                    "Hide"
-                                </button>
+                                >
+                                    <li>
+                                        <button
+                                            on:click=on_hide_item
+                                            prop:value=item_id.to_string()
+                                        >
+                                            "Hide"
+                                        </button>
+                                    </li>
 
-                                <button on:click=on_copy_item prop:value=item_id.to_string()>
-                                    "Copy"
-                                </button>
+                                    <li>
+                                        <button
+                                            on:click=on_copy_item
+                                            prop:value=item_id.to_string()
+                                        >
+                                            "Copy"
+                                        </button>
+                                    </li>
 
-                                <button on:click=on_touch_item prop:value=item_id.to_string()>
-                                    "Touch"
-                                </button>
-                            </Show>
-                        </li>
+                                    <li>
+                                        <button
+                                            on:click=on_touch_item
+                                            prop:value=item_id.to_string()
+                                        >
+                                            "Touch"
+                                        </button>
+                                    </li>
+                                </Show>
+                            </menu>
+                        </dd>
                     }
                 }
             />
-        </ul>
+        </dl>
 
         <details>
             <summary>"Advanced"</summary>

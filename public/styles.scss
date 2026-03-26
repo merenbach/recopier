@@ -29,11 +29,11 @@ body {
   line-height: 1.4;
 }
 
-.entry button {
+.entries button {
   display: inline-block;
   background: transparent;
   border: none;
-  padding: 0 0 0 0.5em;
+  padding: 0;
 
   color: var(--attr-link);
   font-family: inherit;
@@ -42,6 +42,12 @@ body {
   text-decoration: underline;
 }
 
-.entry button:active {
+.entries button:active {
   color: var(--attr-alink);
+}
+
+.entries menu {
+  display: flex;
+  column-gap: 0.75em;
+  list-style-type: none;
 }
