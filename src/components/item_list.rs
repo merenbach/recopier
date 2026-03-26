@@ -212,8 +212,7 @@ pub fn List() -> impl IntoView {
             .items
             .values()
             .filter(|x| !x.is_hidden)
-            .peekable()
-            .peek()
+            .next()
             .is_none()
     };
     let is_empty_hidden = move || {
@@ -222,8 +221,7 @@ pub fn List() -> impl IntoView {
             .items
             .values()
             .filter(|x| x.is_hidden)
-            .peekable()
-            .peek()
+            .next()
             .is_none()
     };
 
