@@ -37,11 +37,10 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 const EXPORT_FILENAME: &str = "data.json";
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 struct Entry {
     // created_at: DateTime<Utc>,
     data: String,
-    id: Uuid,
     is_hidden: bool,
 }
 
@@ -50,37 +49,10 @@ impl Entry {
         Self {
             // created_at: Utc::now(),
             data: data.to_string(),
-            id: Uuid::now_v7(),
             is_hidden: false,
         }
     }
 }
-
-// impl Entry {
-//     fn touch(&mut self) {
-//         self.touched_at = Utc::now()
-//     }
-// }
-
-impl Ord for Entry {
-    fn cmp(&self, other: &Self) -> Ordering {
-        self.id.cmp(&other.id)
-    }
-}
-
-impl PartialOrd for Entry {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
-impl PartialEq for Entry {
-    fn eq(&self, other: &Self) -> bool {
-        self.cmp(other) == Ordering::Equal
-    }
-}
-
-impl Eq for Entry {}
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 struct AppState {
@@ -93,7 +65,7 @@ struct AppState {
 }
 
 impl AppState {
-    fn filtered(self) -> BTreeMap<Uuid, Entry> {
+    fn filtered(self) -> Vec<(Uuid, Entry)> {
         let items = self
             .items
             .into_iter()
@@ -358,7 +330,7 @@ pub fn List() -> impl IntoView {
                             let item = Entry::new(&trimmed);
                             s.items.retain(|_, x| x.data != trimmed);
                             // _ = s.items.push(item);
-                            _ = s.items.insert(item.id, item);
+                            _ = s.items.insert(Uuid::now_v7(), item);
 
                             // s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
                             // s.dedup_by_key(|x| x.data); // not so useful with retain() call above
@@ -390,8 +362,7 @@ pub fn List() -> impl IntoView {
             Ok(id) => {
                 set_state.update(|s| {
                     if let Some(mut x) = s.items.remove(&id) {
-                        x.id = Uuid::now_v7();
-                        _ = s.items.insert(x.id, x);
+                        _ = s.items.insert(Uuid::now_v7(), x);
                     }
                 });
             }
@@ -420,8 +391,8 @@ pub fn List() -> impl IntoView {
                             let import: BTreeMap<Uuid, Entry> =
                                 serde_json::from_str(&data).unwrap();
                             set_state.update(|s| {
-                                for (_, entry) in import {
-                                    _ = s.items.insert(entry.id, entry);
+                                for (id, entry) in import {
+                                    _ = s.items.insert(id, entry);
                                 }
                             });
                             input.set_value("");
@@ -503,7 +474,7 @@ pub fn List() -> impl IntoView {
         <ul>
             <For
                 each=filtered_items
-                key=|(_, item)| (item.id, item.is_hidden)
+                key=|(item_id, item)| (item_id.to_string(), item.is_hidden)
                 children=move |(item_id, item)| {
                     view! {
                         <li class="entry">
