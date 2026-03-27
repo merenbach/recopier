@@ -478,7 +478,7 @@ pub fn List() -> impl IntoView {
                 key=|(item_id, item)| (item_id.to_string(), item.is_hidden)
                 children=move |(item_id, item)| {
                     view! {
-                        <dt>{item.text.clone()}</dt>
+                        <dt class:hidden=move || item.is_hidden>{item.text.clone()}</dt>
                         <dd>
                             <menu class="text-buttons">
                                 <Show
