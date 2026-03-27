@@ -33,6 +33,7 @@ rustflags = ["--cfg=web_sys_unstable_apis"]
 
 ## TODO
 
+- Use Leptos stores so we don't need janky string clones
 - Add more errors and make errors more consistent, logging more effectively
 - Should I move reversing back to a checkbox?
 - Add move-to-top ("touch") functionality that updates the date

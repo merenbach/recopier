@@ -477,14 +477,18 @@ pub fn List() -> impl IntoView {
                 each=filtered_items
                 key=|(item_id, item)| (item_id.to_string(), item.is_hidden)
                 children=move |(item_id, item)| {
+                    let fallbacktext = item.text.clone();
+                    let maintext = item.text.clone();
                     view! {
-                        <dt class:hidden=move || item.is_hidden>{item.text.clone()}</dt>
-                        <dd>
-                            <menu class="text-buttons">
-                                <Show
-                                    when=move || !item.is_hidden
-                                    fallback=move || {
-                                        view! {
+                        <Show
+                            when=move || !item.is_hidden
+                            fallback=move || {
+                                view! {
+                                    <dt>
+                                        <del>{fallbacktext.clone()}</del>
+                                    </dt>
+                                    <dd>
+                                        <menu class="text-buttons">
                                             <li>
                                                 <button
                                                     on:click=on_show_item
@@ -502,9 +506,14 @@ pub fn List() -> impl IntoView {
                                                     "Delete"
                                                 </button>
                                             </li>
-                                        }
-                                    }
-                                >
+                                        </menu>
+                                    </dd>
+                                }
+                            }
+                        >
+                            <dt>{maintext.clone()}</dt>
+                            <dd>
+                                <menu class="text-buttons">
                                     <li>
                                         <button
                                             on:click=on_hide_item
@@ -531,9 +540,9 @@ pub fn List() -> impl IntoView {
                                             "Touch"
                                         </button>
                                     </li>
-                                </Show>
-                            </menu>
-                        </dd>
+                                </menu>
+                            </dd>
+                        </Show>
                     }
                 }
             />
