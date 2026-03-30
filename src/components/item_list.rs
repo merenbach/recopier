@@ -449,6 +449,11 @@ pub fn List() -> impl IntoView {
             <li>
                 <button on:click=on_paste_item>"Paste"</button>
             </li>
+            <li>
+                <button on:click=on_export_items prop:disabled=is_empty>
+                    "Export"
+                </button>
+            </li>
         </menu>
         <div class="buttons">
             <label>
@@ -570,11 +575,6 @@ pub fn List() -> impl IntoView {
                 <li>
                     <button on:click=on_show_all prop:disabled=is_empty_hidden>
                         "Show all"
-                    </button>
-                </li>
-                <li>
-                    <button on:click=on_export_items prop:disabled=is_empty>
-                        "Export"
                     </button>
                 </li>
                 <li>
