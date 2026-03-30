@@ -41,7 +41,7 @@ const EXPORT_FILENAME: &str = "data.json";
 struct Entry {
     created_at: DateTime<Utc>,
     text: String,
-    is_hidden: bool,
+    hidden_at: Option<DateTime<Utc>>,
 }
 
 impl Entry {
@@ -49,8 +49,12 @@ impl Entry {
         Self {
             created_at: Utc::now(),
             text: text.to_string(),
-            is_hidden: false,
+            hidden_at: None,
         }
+    }
+
+    fn is_hidden(&self) -> bool {
+        self.hidden_at.is_some()
     }
 }
 
@@ -69,7 +73,7 @@ impl AppState {
         let items = self
             .items
             .into_iter()
-            .filter(|(_, n)| self.show_hidden || !n.is_hidden);
+            .filter(|(_, n)| self.show_hidden || !n.is_hidden());
 
         if self.reverse {
             items.rev().collect()
@@ -118,7 +122,7 @@ pub fn List() -> impl IntoView {
         if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
             set_state.update(|s| {
                 if let Some(x) = s.items.get_mut(&id) {
-                    x.is_hidden = true;
+                    x.hidden_at = Some(Utc::now());
                 }
             });
         }
@@ -128,7 +132,7 @@ pub fn List() -> impl IntoView {
         if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
             set_state.update(|s| {
                 if let Some(x) = s.items.get_mut(&id) {
-                    x.is_hidden = false;
+                    x.hidden_at = None;
                 }
             });
         }
@@ -175,7 +179,7 @@ pub fn List() -> impl IntoView {
     let on_hide_all = move |_| {
         set_state.update(|s| {
             for x in s.items.values_mut() {
-                x.is_hidden = true;
+                x.hidden_at = Some(Utc::now());
             }
         });
     };
@@ -183,7 +187,7 @@ pub fn List() -> impl IntoView {
     let on_show_all = move |_| {
         set_state.update(|s| {
             for x in s.items.values_mut() {
-                x.is_hidden = false;
+                x.hidden_at = None;
             }
         });
     };
@@ -193,7 +197,7 @@ pub fn List() -> impl IntoView {
     };
 
     let on_clear_hidden_items = move |_| {
-        set_state.update(|s| s.items.retain(|_, x| !x.is_hidden));
+        set_state.update(|s| s.items.retain(|_, x| !x.is_hidden()));
     };
 
     let count_entries = move || {
@@ -201,7 +205,7 @@ pub fn List() -> impl IntoView {
             .read()
             .items
             .values()
-            .filter(|&x| !x.is_hidden)
+            .filter(|&x| !x.is_hidden())
             .count()
     };
 
@@ -211,7 +215,7 @@ pub fn List() -> impl IntoView {
             .get()
             .items
             .values()
-            .filter(|x| !x.is_hidden)
+            .filter(|x| !x.is_hidden())
             .next()
             .is_none()
     };
@@ -220,7 +224,7 @@ pub fn List() -> impl IntoView {
             .get()
             .items
             .values()
-            .filter(|x| x.is_hidden)
+            .filter(|x| x.is_hidden())
             .next()
             .is_none()
     };
@@ -475,13 +479,13 @@ pub fn List() -> impl IntoView {
         <dl class="entries">
             <For
                 each=filtered_items
-                key=|(item_id, item)| (item_id.to_string(), item.is_hidden)
+                key=|(item_id, item)| (item_id.to_string(), item.is_hidden())
                 children=move |(item_id, item)| {
                     let fallbacktext = item.text.clone();
                     let maintext = item.text.clone();
                     view! {
                         <Show
-                            when=move || !item.is_hidden
+                            when=move || !item.is_hidden()
                             fallback=move || {
                                 view! {
                                     <dt>
