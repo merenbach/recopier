@@ -28,6 +28,9 @@ fn main() {
     _ = console_log::init_with_level(log::Level::Debug);
     console_error_panic_hook::set_once();
 
+    // let (state, set_state, delete_state) =
+    //     use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
+
     mount_to_body(|| {
         view! { <App /> }
     })

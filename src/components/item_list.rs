@@ -20,15 +20,14 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use chrono::{DateTime, Utc};
+use crate::state::{AppState, Entry};
+use chrono::Utc;
 use gloo_file::futures::{read_as_bytes, read_as_text};
 use gloo_file::{Blob, FileList, ObjectUrl};
 use leptos::prelude::codee::string::JsonSerdeCodec;
 use leptos::prelude::*;
 use leptos_use::storage::use_local_storage;
-use serde::{Deserialize, Serialize};
-use std::cmp::{Ordering, Reverse};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use uuid::Uuid;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
@@ -36,52 +35,6 @@ use wasm_bindgen_futures::spawn_local;
 use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 const EXPORT_FILENAME: &str = "data.json";
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct Entry {
-    created_at: DateTime<Utc>,
-    text: String,
-    hidden_at: Option<DateTime<Utc>>,
-}
-
-impl Entry {
-    fn new(text: &str) -> Self {
-        Self {
-            created_at: Utc::now(),
-            text: text.to_string(),
-            hidden_at: None,
-        }
-    }
-
-    fn is_hidden(&self) -> bool {
-        self.hidden_at.is_some()
-    }
-}
-
-#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
-struct AppState {
-    items: BTreeMap<Uuid, Entry>,
-
-    reverse: bool,
-    show_hidden: bool,
-    trim_spaces: bool,
-    // other stuff worth persisting
-}
-
-impl AppState {
-    fn filtered(self) -> Vec<(Uuid, Entry)> {
-        let items = self
-            .items
-            .into_iter()
-            .filter(|(_, n)| self.show_hidden || !n.is_hidden());
-
-        if self.reverse {
-            items.rev().collect()
-        } else {
-            items.collect()
-        }
-    }
-}
 
 fn copy_text(x: &str) {
     let text_to_copy = x.to_string();
@@ -172,7 +125,7 @@ fn export_text(x: &str) {
 /// A List representing the contents of the clipboard manager.
 #[component]
 pub fn List() -> impl IntoView {
-    let (state, set_state, _dispose) =
+    let (state, set_state, delete_state) =
         use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
 
     let on_copy_item = move |ev| {
@@ -205,7 +158,7 @@ pub fn List() -> impl IntoView {
     };
 
     let on_dispose = move |_| {
-        _dispose();
+        delete_state();
     };
 
     /*let on_toggle_hidden_status_for_item = move |ev| {
