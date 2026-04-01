@@ -14,13 +14,13 @@ use wasm_bindgen_futures::spawn_local;
 use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct Entry {
+pub struct Clipping {
     pub created_at: DateTime<Utc>,
     pub text: String,
     pub hidden_at: Option<DateTime<Utc>>,
 }
 
-impl Entry {
+impl Clipping {
     pub fn new(text: &str) -> Self {
         Self {
             created_at: Utc::now(),
@@ -36,7 +36,7 @@ impl Entry {
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AppState {
-    pub items: BTreeMap<Uuid, Entry>,
+    pub items: BTreeMap<Uuid, Clipping>,
 
     pub reverse: bool,
     pub show_hidden: bool,
@@ -45,7 +45,7 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn filtered(self) -> Vec<(Uuid, Entry)> {
+    pub fn filtered(self) -> Vec<(Uuid, Clipping)> {
         let items = self
             .items
             .into_iter()

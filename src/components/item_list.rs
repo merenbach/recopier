@@ -20,7 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use crate::state::{AppState, Entry};
+use crate::state::{AppState, Clipping};
 use chrono::Utc;
 use gloo_file::futures::{read_as_bytes, read_as_text};
 use gloo_file::{Blob, FileList, ObjectUrl};
@@ -157,7 +157,7 @@ pub fn List() -> impl IntoView {
     /*let on_toggle_hidden_status_for_item = move |ev| {
         let text = event_target_value(&ev);
         set_state.update(|s| {
-            let x = Entry::new(&text);
+            let x = Clipping::new(&text);
             if let Some(mut y) = s.take(&x) {
                 y.is_hidden = !y.is_hidden;
                 _ = s.insert(y);
@@ -173,7 +173,7 @@ pub fn List() -> impl IntoView {
             //
 
             // _ = s.remove(&text_to_cut);
-            let x = Entry::new(&text_to_cut);
+            let x = Clipping::new(&text_to_cut);
             if let Some(mut y) = s.take(&x) {
                 y.is_hidden = true;
                 _ = s.insert(y);
@@ -277,7 +277,7 @@ pub fn List() -> impl IntoView {
                                 return;
                             }
 
-                            let item = Entry::new(&trimmed);
+                            let item = Clipping::new(&trimmed);
                             s.items.retain(|_, x| x.text != trimmed);
                             // _ = s.items.push(item);
                             _ = s.items.insert(Uuid::now_v7(), item);
@@ -324,7 +324,7 @@ pub fn List() -> impl IntoView {
                                 data.len(),
                                 data,
                             )));
-                            let import: BTreeMap<Uuid, Entry> =
+                            let import: BTreeMap<Uuid, Clipping> =
                                 serde_json::from_str(&data).unwrap();
                             set_state.update(|s| {
                                 for (id, entry) in import {
