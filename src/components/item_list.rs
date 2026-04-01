@@ -422,17 +422,15 @@ pub fn List() -> impl IntoView {
                 children=move |(item_id, item)| {
                     let fallbacktext = item.text.clone();
                     let maintext = item.text.clone();
-                    let hidden_at = item.hidden_at;
+                    let hidden_at_timestamp = item.hidden_at_timestamp();
                     view! {
                         <Show
                             when=move || !item.is_hidden()
                             fallback=move || {
-                                let hidden_at_2 = hidden_at
-                                    .unwrap()
-                                    .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
                                 view! {
                                     <dt>
-                                        <del datetime=hidden_at_2>{fallbacktext.clone()}</del>
+                                        <del datetime=hidden_at_timestamp
+                                            .to_string()>{fallbacktext.clone()}</del>
                                     </dt>
                                     <dd>
                                         <menu class="text-buttons">

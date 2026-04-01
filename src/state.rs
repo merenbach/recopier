@@ -40,6 +40,14 @@ impl Clipping {
     pub fn show(&mut self) {
         self.hidden_at = None
     }
+
+    pub fn hidden_at_timestamp(&self) -> String {
+        if let Some(datetime) = self.hidden_at {
+            datetime.to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+        } else {
+            "".to_string()
+        }
+    }
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
