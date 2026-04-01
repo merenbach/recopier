@@ -73,4 +73,16 @@ impl AppState {
             items.collect()
         }
     }
+
+    pub fn hide_all(&mut self) {
+        for x in self.items.values_mut() {
+            x.hide()
+        }
+    }
+
+    pub fn show_all(&mut self) {
+        for x in self.items.values_mut() {
+            x.show()
+        }
+    }
 }

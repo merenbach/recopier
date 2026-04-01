@@ -188,21 +188,8 @@ pub fn List() -> impl IntoView {
         copy_text(&text_to_cut);
     };*/
 
-    let on_hide_all = move |_| {
-        set_state.update(|s| {
-            for x in s.items.values_mut() {
-                x.hide()
-            }
-        })
-    };
-
-    let on_show_all = move |_| {
-        set_state.update(|s| {
-            for x in s.items.values_mut() {
-                x.show()
-            }
-        })
-    };
+    let on_hide_all = move |_| set_state.update(|s| s.hide_all());
+    let on_show_all = move |_| set_state.update(|s| s.show_all());
 
     let on_clear_items = move |_| {
         set_state.update(|s| s.items.clear());
