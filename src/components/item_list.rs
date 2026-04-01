@@ -128,33 +128,26 @@ pub fn List() -> impl IntoView {
     let (state, set_state, delete_state) =
         use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
 
-    let on_copy_item = move |ev| {
-        let input = event_target_value(&ev);
-        if let Some(id) = Uuid::try_parse(&input).ok() {
-            if let Some(item) = state.get().items.get(&id) {
-                copy_text(&item.text);
+    let on_copy_item = move |id: Uuid| {
+        if let Some(item) = state.get().items.get(&id) {
+            copy_text(&item.text);
+        }
+    };
+
+    let on_hide_item = move |id: Uuid| {
+        set_state.update(|s| {
+            if let Some(x) = s.items.get_mut(&id) {
+                x.hidden_at = Some(Utc::now());
             }
-        }
+        });
     };
 
-    let on_hide_item = move |ev| {
-        if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
-            set_state.update(|s| {
-                if let Some(x) = s.items.get_mut(&id) {
-                    x.hidden_at = Some(Utc::now());
-                }
-            });
-        }
-    };
-
-    let on_show_item = move |ev| {
-        if let Some(id) = Uuid::try_parse(&event_target_value(&ev)).ok() {
-            set_state.update(|s| {
-                if let Some(x) = s.items.get_mut(&id) {
-                    x.hidden_at = None;
-                }
-            });
-        }
+    let on_show_item = move |id| {
+        set_state.update(|s| {
+            if let Some(x) = s.items.get_mut(&id) {
+                x.hidden_at = None;
+            }
+        });
     };
 
     let on_dispose = move |_| {
@@ -299,32 +292,18 @@ pub fn List() -> impl IntoView {
         });
     };
 
-    let on_delete_item = move |ev| {
-        let input = event_target_value(&ev);
-
-        match Uuid::try_parse(&input) {
-            Ok(id) => {
-                set_state.update(|s| {
-                    _ = s.items.remove(&id);
-                });
-            }
-            Err(e) => console::error_1(&format!("Failed to delete item: {:?}", e).into()),
-        }
+    let on_delete_item = move |id| {
+        set_state.update(|s| {
+            _ = s.items.remove(&id);
+        });
     };
 
-    let on_touch_item = move |ev| {
-        let input = event_target_value(&ev);
-
-        match Uuid::try_parse(&input) {
-            Ok(id) => {
-                set_state.update(|s| {
-                    if let Some(mut x) = s.items.remove(&id) {
-                        _ = s.items.insert(Uuid::now_v7(), x);
-                    }
-                });
+    let on_touch_item = move |id: Uuid| {
+        set_state.update(|s| {
+            if let Some(mut x) = s.items.remove(&id) {
+                _ = s.items.insert(Uuid::now_v7(), x);
             }
-            Err(e) => console::error_1(&format!("Failed to touch item: {:?}", e).into()),
-        }
+        });
     };
 
     let handle_files_upload = move |ev| {
@@ -458,21 +437,15 @@ pub fn List() -> impl IntoView {
                                     <dd>
                                         <menu class="text-buttons">
                                             <li>
-                                                <button
-                                                    on:click=on_show_item
-                                                    prop:value=item_id.to_string()
-                                                >
-                                                    "Show"
-                                                </button>
+                                                <button on:click=move |_| on_show_item(
+                                                    item_id,
+                                                )>"Show"</button>
                                             </li>
 
                                             <li>
-                                                <button
-                                                    on:click=on_delete_item
-                                                    prop:value=item_id.to_string()
-                                                >
-                                                    "Delete"
-                                                </button>
+                                                <button on:click=move |_| on_delete_item(
+                                                    item_id,
+                                                )>"Delete"</button>
                                             </li>
                                         </menu>
                                     </dd>
@@ -483,30 +456,21 @@ pub fn List() -> impl IntoView {
                             <dd>
                                 <menu class="text-buttons">
                                     <li>
-                                        <button
-                                            on:click=on_hide_item
-                                            prop:value=item_id.to_string()
-                                        >
-                                            "Hide"
-                                        </button>
+                                        <button on:click=move |_| on_hide_item(
+                                            item_id,
+                                        )>"Hide"</button>
                                     </li>
 
                                     <li>
-                                        <button
-                                            on:click=on_copy_item
-                                            prop:value=item_id.to_string()
-                                        >
-                                            "Copy"
-                                        </button>
+                                        <button on:click=move |_| on_copy_item(
+                                            item_id,
+                                        )>"Copy"</button>
                                     </li>
 
                                     <li>
-                                        <button
-                                            on:click=on_touch_item
-                                            prop:value=item_id.to_string()
-                                        >
-                                            "Touch"
-                                        </button>
+                                        <button on:click=move |_| on_touch_item(
+                                            item_id,
+                                        )>"Touch"</button>
                                     </li>
                                 </menu>
                             </dd>
