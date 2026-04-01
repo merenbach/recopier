@@ -74,7 +74,7 @@ impl AppState {
         }
     }
 
-    pub fn delete_one(&mut self, id: Uuid) {
+    pub fn delete_one(&mut self, id: &Uuid) {
         _ = self.items.remove(&id);
     }
 

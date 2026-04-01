@@ -128,13 +128,13 @@ pub fn List() -> impl IntoView {
     let (state, set_state, delete_state) =
         use_local_storage::<AppState, JsonSerdeCodec>("app-state-key");
 
-    let on_copy_item = move |id: Uuid| {
+    let on_copy_item = move |id: &Uuid| {
         if let Some(item) = state.get().items.get(&id) {
             copy_text(&item.text);
         }
     };
 
-    let on_hide_item = move |id: Uuid| {
+    let on_hide_item = move |id: &Uuid| {
         set_state.update(|s| {
             if let Some(x) = s.items.get_mut(&id) {
                 x.hide()
@@ -142,7 +142,7 @@ pub fn List() -> impl IntoView {
         })
     };
 
-    let on_show_item = move |id| {
+    let on_show_item = move |id: &Uuid| {
         set_state.update(|s| {
             if let Some(x) = s.items.get_mut(&id) {
                 x.show()
@@ -274,11 +274,11 @@ pub fn List() -> impl IntoView {
         });
     };
 
-    let on_delete_item = move |id| {
-        set_state.update(|s| s.delete_one(id));
+    let on_delete_item = move |id: &Uuid| {
+        set_state.update(|s| s.delete_one(&id));
     };
 
-    let on_touch_item = move |id: Uuid| {
+    let on_touch_item = move |id: &Uuid| {
         set_state.update(|s| {
             if let Some(mut x) = s.items.remove(&id) {
                 _ = s.items.insert(Uuid::now_v7(), x);
@@ -416,13 +416,13 @@ pub fn List() -> impl IntoView {
                                         <menu class="text-buttons">
                                             <li>
                                                 <button on:click=move |_| on_show_item(
-                                                    item_id,
+                                                    &item_id,
                                                 )>"Show"</button>
                                             </li>
 
                                             <li>
                                                 <button on:click=move |_| on_delete_item(
-                                                    item_id,
+                                                    &item_id,
                                                 )>"Delete"</button>
                                             </li>
                                         </menu>
@@ -435,19 +435,19 @@ pub fn List() -> impl IntoView {
                                 <menu class="text-buttons">
                                     <li>
                                         <button on:click=move |_| on_hide_item(
-                                            item_id,
+                                            &item_id,
                                         )>"Hide"</button>
                                     </li>
 
                                     <li>
                                         <button on:click=move |_| on_copy_item(
-                                            item_id,
+                                            &item_id,
                                         )>"Copy"</button>
                                     </li>
 
                                     <li>
                                         <button on:click=move |_| on_touch_item(
-                                            item_id,
+                                            &item_id,
                                         )>"Touch"</button>
                                     </li>
                                 </menu>
