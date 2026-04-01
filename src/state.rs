@@ -32,6 +32,14 @@ impl Clipping {
     pub fn is_hidden(&self) -> bool {
         self.hidden_at.is_some()
     }
+
+    pub fn hide(&mut self) {
+        self.hidden_at = Some(Utc::now())
+    }
+
+    pub fn show(&mut self) {
+        self.hidden_at = None
+    }
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]

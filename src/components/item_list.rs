@@ -137,17 +137,17 @@ pub fn List() -> impl IntoView {
     let on_hide_item = move |id: Uuid| {
         set_state.update(|s| {
             if let Some(x) = s.items.get_mut(&id) {
-                x.hidden_at = Some(Utc::now());
+                x.hide()
             }
-        });
+        })
     };
 
     let on_show_item = move |id| {
         set_state.update(|s| {
             if let Some(x) = s.items.get_mut(&id) {
-                x.hidden_at = None;
+                x.show()
             }
-        });
+        })
     };
 
     let on_dispose = move |_| {
@@ -191,17 +191,17 @@ pub fn List() -> impl IntoView {
     let on_hide_all = move |_| {
         set_state.update(|s| {
             for x in s.items.values_mut() {
-                x.hidden_at = Some(Utc::now());
+                x.hide()
             }
-        });
+        })
     };
 
     let on_show_all = move |_| {
         set_state.update(|s| {
             for x in s.items.values_mut() {
-                x.hidden_at = None;
+                x.show()
             }
-        });
+        })
     };
 
     let on_clear_items = move |_| {
