@@ -275,9 +275,7 @@ pub fn List() -> impl IntoView {
     };
 
     let on_delete_item = move |id| {
-        set_state.update(|s| {
-            _ = s.items.remove(&id);
-        });
+        set_state.update(|s| s.delete_one(id));
     };
 
     let on_touch_item = move |id: Uuid| {

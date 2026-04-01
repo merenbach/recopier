@@ -74,6 +74,10 @@ impl AppState {
         }
     }
 
+    pub fn delete_one(&mut self, id: Uuid) {
+        _ = self.items.remove(&id);
+    }
+
     pub fn hide_all(&mut self) {
         for x in self.items.values_mut() {
             x.hide()
