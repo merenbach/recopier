@@ -382,7 +382,7 @@ pub fn List() -> impl IntoView {
             </label>
         </div>
 
-        <dl class="entries">
+        <dl id="entries">
             <For
                 each=filtered_items
                 key=|(item_id, item)| (item_id.to_string(), item.is_hidden())
@@ -396,8 +396,9 @@ pub fn List() -> impl IntoView {
                             fallback=move || {
                                 view! {
                                     <dt>
-                                        <del datetime=hidden_at_timestamp
-                                            .to_string()>{fallbacktext.clone()}</del>
+                                        <del datetime=hidden_at_timestamp.to_string()>
+                                            <pre>{fallbacktext.clone()}</pre>
+                                        </del>
                                     </dt>
                                     <dd>
                                         <menu class="text-buttons">
@@ -417,7 +418,9 @@ pub fn List() -> impl IntoView {
                                 }
                             }
                         >
-                            <dt>{maintext.clone()}</dt>
+                            <dt>
+                                <pre>{maintext.clone()}</pre>
+                            </dt>
                             <dd>
                                 <menu class="text-buttons">
                                     <li>
