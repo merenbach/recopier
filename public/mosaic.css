@@ -1,30 +1,42 @@
+/* 02-mosaic */
 /* --- Base defaults --- */
-
-* {
-    box-sizing: border-box;
-}
 
 /* body {
     text-rendering: optimizeLegibility;
 } */
 
 /* --- NCSA Mosaic settings --- */
-
 :root {
-    --attr-text: black;
-    --attr-bgcolor: #bfbfbf;
-    --attr-link: #0000ff;
-    --attr-vlink: #7f007f;
-    --attr-hlink: var(--attr-link);
-    --attr-flink: var(--attr-link);
-    --attr-alink: #ff0000;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --attr-text: #000;
+        --attr-bgcolor: #fff;
+        --attr-link: #11e;
+        --attr-vlink: #7e117e;
+        --attr-alink: #e11;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --attr-text: #fff;
+        --attr-bgcolor: #000;
+        --attr-link: #ee1;
+        --attr-vlink: #81ee81;
+        --attr-alink: #1ee;
+    }
 }
 
 html {
-    font-family: "Times New Roman", Times, serif;
-    font-size: medium;
-    color: var(--attr-text);
     background-color: var(--attr-bgcolor);
+    color: var(--attr-text);
+    font-family:
+        "system-ui", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+    font-size: medium;
+    text-wrap: pretty;
 }
 
 pre,
@@ -32,7 +44,7 @@ tt,
 code,
 kbd,
 samp {
-    font-family: "Courier New", Courier, monospace;
+    font-family: "ui-monospace", "Menlo", "Monaco", "Courier New", Courier, monospace;
 }
 
 /* Respect LVHA order */
@@ -95,6 +107,20 @@ a[href]:active img {
 }
 
 /* --- Sensible additions --- */
+
+/* Adopted from normalize.css */
+abbr[title] {
+    border-bottom: none;
+    text-decoration: underline;
+    -webkit-text-decoration: underline dotted;
+    cursor: help;
+    text-decoration: underline dotted;
+}
+
+abbr[title]:hover::after,
+abbr[title]:focus::after {
+    content: " (" attr(title) ") ";
+}
 
 /* Ensure deleted text is crossed-out */
 del {
