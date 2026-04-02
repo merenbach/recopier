@@ -360,7 +360,7 @@ pub fn List() -> impl IntoView {
                     on:change=on_set_show_hidden
                     prop:checked=move || state.get().show_hidden
                 />
-                "Show hidden"
+                " Show hidden"
             </label>
             <label>
                 <input
@@ -368,7 +368,7 @@ pub fn List() -> impl IntoView {
                     on:change=on_set_reverse_list
                     prop:checked=move || state.get().reverse
                 />
-                "Reverse sort"
+                " Reverse sort"
             </label>
             <label>
                 <input
@@ -377,7 +377,7 @@ pub fn List() -> impl IntoView {
                     prop:checked=move || state.get().trim_spaces
                 />
                 // <input type="checkbox" bind:checked=state.get().reverse />
-                "Trim spaces on paste"
+                " Trim spaces on paste"
             </label>
             <label>
                 <input
@@ -388,7 +388,7 @@ pub fn List() -> impl IntoView {
                     prop:checked=move || state.get().show_debug
                 />
                 // <input type="checkbox" bind:checked=state.get().reverse />
-                "Show debug info"
+                " Show debug info"
             </label>
         </div>
 
