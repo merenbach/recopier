@@ -53,6 +53,7 @@ body {
   background: transparent;
   border: none;
   padding: 0;
+  user-select: none;
 
   color: var(--attr-link);
   font-family: inherit;
@@ -88,4 +89,33 @@ body {
 
 dialog .text-buttons {
   justify-content: space-between;
+}
+
+
+.specialcheck input[type="checkbox"] {
+  display: none;
+}
+
+.specialcheck {
+  border: solid 3px;
+  border-top-color: lightgray;
+  border-left-color: lightgray;
+  border-right-color: darkgray;
+  border-bottom-color: darkgray;
+
+  padding: 0.125em 0.25em;
+  user-select: none;
+}
+
+.specialcheck:has(input[type="checkbox"]:checked) {
+  background-color: rgba(0, 0, 0, 0.25);
+  // color: white;
+}
+
+.specialcheck:has(input[type="checkbox"]:active) {
+  border-top-color: darkgray;
+  border-left-color: darkgray;
+  border-right-color: lightgray;
+  border-bottom-color: lightgray;
+  background-color: rgba(0, 0, 0, 0.5);
 }

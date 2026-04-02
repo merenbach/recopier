@@ -343,54 +343,56 @@ pub fn List() -> impl IntoView {
 
     view! {
         <h2>"Entries ("{count_entries}")"</h2>
-        <menu class="text-buttons">
-            <li>
-                <button on:click=on_paste_item>"Paste"</button>
-            </li>
-            <li>
-                <button on:click=on_export_items prop:disabled=is_empty>
-                    "Export"
-                </button>
-            </li>
-        </menu>
-        <div class="buttons">
-            <label>
-                <input
-                    type="checkbox"
-                    on:change=on_set_show_hidden
-                    prop:checked=move || state.get().show_hidden
-                />
-                " Show hidden"
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    on:change=on_set_reverse_list
-                    prop:checked=move || state.get().reverse
-                />
-                " Reverse sort"
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    on:change=on_set_trim_spaces
-                    prop:checked=move || state.get().trim_spaces
-                />
-                // <input type="checkbox" bind:checked=state.get().reverse />
-                " Trim spaces on paste"
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    on:change=move |ev| {
-                        set_state.update(|s| s.show_debug = event_target_checked(&ev))
-                    }
-                    prop:checked=move || state.get().show_debug
-                />
-                // <input type="checkbox" bind:checked=state.get().reverse />
-                " Show debug info"
-            </label>
-        </div>
+        <fieldset>
+            <menu class="text-buttons">
+                <li>
+                    <button on:click=on_paste_item>"Paste"</button>
+                </li>
+                <li>
+                    <button on:click=on_export_items prop:disabled=is_empty>
+                        "Export"
+                    </button>
+                </li>
+            </menu>
+            <div class="buttons">
+                <label class="specialcheck">
+                    <input
+                        type="checkbox"
+                        on:change=on_set_show_hidden
+                        prop:checked=move || state.get().show_hidden
+                    />
+                    " Show hidden"
+                </label>
+                <label>
+                    <input
+                        type="checkbox"
+                        on:change=on_set_reverse_list
+                        prop:checked=move || state.get().reverse
+                    />
+                    " Reverse sort"
+                </label>
+                <label>
+                    <input
+                        type="checkbox"
+                        on:change=on_set_trim_spaces
+                        prop:checked=move || state.get().trim_spaces
+                    />
+                    // <input type="checkbox" bind:checked=state.get().reverse />
+                    " Trim spaces on paste"
+                </label>
+                <label>
+                    <input
+                        type="checkbox"
+                        on:change=move |ev| {
+                            set_state.update(|s| s.show_debug = event_target_checked(&ev))
+                        }
+                        prop:checked=move || state.get().show_debug
+                    />
+                    // <input type="checkbox" bind:checked=state.get().reverse />
+                    " Show debug info"
+                </label>
+            </div>
+        </fieldset>
 
         <dl id="entries">
             <For
@@ -477,60 +479,62 @@ pub fn List() -> impl IntoView {
             />
         </dl>
 
-        <details>
-            <summary>"Advanced"</summary>
-            <menu class="text-buttons">
-                <li>
-                    <button on:click=on_hide_all prop:disabled=is_empty_shown>
-                        "Hide all"
-                    </button>
-                </li>
-                <li>
-                    <button on:click=on_show_all prop:disabled=is_empty_hidden>
-                        "Show all"
-                    </button>
-                </li>
-                <li>
-                    <button command="show-modal" commandfor="factory_reset">
-                        "Factory reset"
-                    </button>
+        <fieldset>
+            <details>
+                <summary>"Advanced"</summary>
+                <menu class="text-buttons">
+                    <li>
+                        <button on:click=on_hide_all prop:disabled=is_empty_shown>
+                            "Hide all"
+                        </button>
+                    </li>
+                    <li>
+                        <button on:click=on_show_all prop:disabled=is_empty_hidden>
+                            "Show all"
+                        </button>
+                    </li>
+                    <li>
+                        <button command="show-modal" commandfor="factory_reset">
+                            "Factory reset"
+                        </button>
 
-                    <dialog id="factory_reset" aria-labelledby="factory_reset_title">
-                        <header>
-                            <h2 id="factory_reset_title">
-                                "Are you sure you want to factory reset?"
-                            </h2>
-                        </header>
-                        <main>
-                            <p>"All data will be erased."</p>
-                            <menu class="text-buttons">
-                                <li>
-                                    <button
-                                        commandfor="factory_reset"
-                                        command="close"
-                                        on:click=on_dispose
-                                    >
-                                        "Reset"
-                                    </button>
-                                </li>
-                                <li>
-                                    <button commandfor="factory_reset" command="close">
-                                        Cancel
-                                    </button>
-                                </li>
-                            </menu>
-                        </main>
-                    </dialog>
-                </li>
-                <li>
-                    <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
-                        "Clear hidden"
-                    </button>
-                </li>
-                <li>
-                    <input type="file" on:change=handle_files_upload multiple />
-                </li>
-            </menu>
-        </details>
+                        <dialog id="factory_reset" aria-labelledby="factory_reset_title">
+                            <header>
+                                <h2 id="factory_reset_title">
+                                    "Are you sure you want to factory reset?"
+                                </h2>
+                            </header>
+                            <main>
+                                <p>"All data will be erased."</p>
+                                <menu class="text-buttons">
+                                    <li>
+                                        <button
+                                            commandfor="factory_reset"
+                                            command="close"
+                                            on:click=on_dispose
+                                        >
+                                            "Reset"
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button commandfor="factory_reset" command="close">
+                                            Cancel
+                                        </button>
+                                    </li>
+                                </menu>
+                            </main>
+                        </dialog>
+                    </li>
+                    <li>
+                        <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
+                            "Clear hidden"
+                        </button>
+                    </li>
+                    <li>
+                        <input type="file" on:change=handle_files_upload multiple />
+                    </li>
+                </menu>
+            </details>
+        </fieldset>
     }
 }
