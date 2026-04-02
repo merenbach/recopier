@@ -414,6 +414,15 @@ pub fn List() -> impl IntoView {
                                                 )>"Delete"</button>
                                             </li>
                                         </menu>
+                                        <details class="debug">
+                                            <summary>Debug</summary>
+                                            <dl>
+                                                <dt>UUID</dt>
+                                                <dd>{item_id.to_string()}</dd>
+                                                <dt>Deleted at</dt>
+                                                <dd>{hidden_at_timestamp.to_string()}</dd>
+                                            </dl>
+                                        </details>
                                     </dd>
                                 }
                             }

@@ -80,3 +80,7 @@ body {
 .text-buttons input[type="file"]::file-selector-button:active {
   color: var(--attr-alink);
 }
+
+.debug {
+  font-size: small;
+}
