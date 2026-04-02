@@ -191,7 +191,6 @@ pub fn List() -> impl IntoView {
     let on_hide_all = move |_| set_state.update(|s| s.hide_all());
     let on_show_all = move |_| set_state.update(|s| s.show_all());
 
-    let on_clear_items = move |_| set_state.update(|s| s.delete_all());
     let on_clear_hidden_items = move |_| set_state.update(|s| s.delete_hidden());
 
     let count_entries = move || {
@@ -482,11 +481,6 @@ pub fn List() -> impl IntoView {
         <details>
             <summary>"Advanced"</summary>
             <menu class="text-buttons">
-                <li>
-                    <button on:click=on_clear_items prop:disabled=is_empty>
-                        "Clear"
-                    </button>
-                </li>
                 <li>
                     <button on:click=on_hide_all prop:disabled=is_empty_shown>
                         "Hide all"

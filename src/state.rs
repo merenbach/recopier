@@ -107,10 +107,6 @@ impl AppState {
         }
     }
 
-    pub fn delete_all(&mut self) {
-        self.items.clear()
-    }
-
     pub fn delete_hidden(&mut self) {
         self.items.retain(|_, x| !x.is_hidden())
     }
