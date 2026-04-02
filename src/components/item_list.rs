@@ -380,6 +380,17 @@ pub fn List() -> impl IntoView {
                 // <input type="checkbox" bind:checked=state.get().reverse />
                 "Trim spaces on paste"
             </label>
+            <label>
+                <input
+                    type="checkbox"
+                    on:change=move |ev| {
+                        set_state.update(|s| s.show_debug = event_target_checked(&ev))
+                    }
+                    prop:checked=move || state.get().show_debug
+                />
+                // <input type="checkbox" bind:checked=state.get().reverse />
+                "Show debug info"
+            </label>
         </div>
 
         <dl id="entries">
@@ -390,13 +401,16 @@ pub fn List() -> impl IntoView {
                     let fallbacktext = item.text.clone();
                     let maintext = item.text.clone();
                     let hidden_at_timestamp = item.hidden_at_timestamp();
+                    let hidden_at_timestamp2 = item.hidden_at_timestamp();
                     view! {
                         <Show
                             when=move || !item.is_hidden()
                             fallback=move || {
                                 view! {
                                     <dt>
-                                        <del datetime=hidden_at_timestamp.to_string()>
+                                        <del datetime=hidden_at_timestamp
+                                            .clone()
+                                            .unwrap_or("".to_string())>
                                             <pre>{fallbacktext.clone()}</pre>
                                         </del>
                                     </dt>
@@ -414,15 +428,6 @@ pub fn List() -> impl IntoView {
                                                 )>"Delete"</button>
                                             </li>
                                         </menu>
-                                        <details class="debug">
-                                            <summary>Debug</summary>
-                                            <dl>
-                                                <dt>UUID</dt>
-                                                <dd>{item_id.to_string()}</dd>
-                                                <dt>Deleted at</dt>
-                                                <dd>{hidden_at_timestamp.to_string()}</dd>
-                                            </dl>
-                                        </details>
                                     </dd>
                                 }
                             }
@@ -450,6 +455,23 @@ pub fn List() -> impl IntoView {
                                         )>"Touch"</button>
                                     </li>
                                 </menu>
+                            </dd>
+                        </Show>
+                        <Show when=move || state.get().show_debug>
+                            <dd>
+                                <details class="debug">
+                                    <summary>Debug</summary>
+                                    <dl>
+                                        <dt>
+                                            <abbr title="Universally Unique Identifier">UUID</abbr>
+                                        </dt>
+                                        <dd>{item_id.to_string()}</dd>
+                                        <dt>Deleted at</dt>
+                                        <dd>
+                                            {hidden_at_timestamp2.clone().unwrap_or("None".to_string())}
+                                        </dd>
+                                    </dl>
+                                </details>
                             </dd>
                         </Show>
                     }

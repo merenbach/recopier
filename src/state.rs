@@ -41,11 +41,11 @@ impl Clipping {
         self.hidden_at = None
     }
 
-    pub fn hidden_at_timestamp(&self) -> String {
+    pub fn hidden_at_timestamp(&self) -> Option<String> {
         if let Some(datetime) = self.hidden_at {
-            datetime.to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+            Some(datetime.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
         } else {
-            "".to_string()
+            None
         }
     }
 }
@@ -57,6 +57,7 @@ pub struct AppState {
     pub reverse: bool,
     pub show_hidden: bool,
     pub trim_spaces: bool,
+    pub show_debug: bool,
     // other stuff worth persisting
 }
 
