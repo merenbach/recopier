@@ -41,6 +41,11 @@ impl Clipping {
         self.hidden_at = None
     }
 
+    pub fn created_at_timestamp(&self) -> String {
+        self.created_at
+            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    }
+
     pub fn hidden_at_timestamp(&self) -> Option<String> {
         if let Some(datetime) = self.hidden_at {
             Some(datetime.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))

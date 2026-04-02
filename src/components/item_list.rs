@@ -400,6 +400,7 @@ pub fn List() -> impl IntoView {
                     let fallbacktext = item.text.clone();
                     let maintext = item.text.clone();
                     let hidden_at_timestamp = item.hidden_at_timestamp().unwrap_or_default();
+                    let created_at_timestamp2 = item.created_at_timestamp();
                     let hidden_at_timestamp2 = item.hidden_at_timestamp().unwrap_or_default();
                     view! {
                         <Show
@@ -463,7 +464,9 @@ pub fn List() -> impl IntoView {
                                             <abbr title="Universally Unique Identifier">UUID</abbr>
                                         </dt>
                                         <dd>{item_id.to_string()}</dd>
-                                        <dt>Deleted at</dt>
+                                        <dt>Created at</dt>
+                                        <dd>{created_at_timestamp2.to_string()}</dd>
+                                        <dt>Hidden at</dt>
                                         <dd>{hidden_at_timestamp2.to_string()}</dd>
                                     </dl>
                                 </details>
