@@ -49,7 +49,7 @@ body {
 
 .text-buttons button,
 .text-buttons input[type="file"]::file-selector-button {
-  display: inline-block;
+  display: block;
   background: transparent;
   border: none;
   padding: 0;
@@ -67,7 +67,7 @@ body {
 }
 
 #entries pre {
-  margin-bottom: 0;
+  margin-bottom: 0.25em;
   white-space: pre-wrap;
   word-wrap: break-word;
 }
@@ -84,4 +84,8 @@ body {
 
 .debug {
   font-size: smaller;
+}
+
+dialog .text-buttons {
+  justify-content: space-between;
 }

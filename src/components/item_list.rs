@@ -491,7 +491,36 @@ pub fn List() -> impl IntoView {
                     </button>
                 </li>
                 <li>
-                    <button on:click=on_dispose>"Debug delete"</button>
+                    <button command="show-modal" commandfor="factory_reset">
+                        "Factory reset"
+                    </button>
+
+                    <dialog id="factory_reset" aria-labelledby="factory_reset_title">
+                        <header>
+                            <h2 id="factory_reset_title">
+                                "Are you sure you want to factory reset?"
+                            </h2>
+                        </header>
+                        <main>
+                            <p>"All data will be erased."</p>
+                            <menu class="text-buttons">
+                                <li>
+                                    <button
+                                        commandfor="factory_reset"
+                                        command="close"
+                                        on:click=on_dispose
+                                    >
+                                        "Reset"
+                                    </button>
+                                </li>
+                                <li>
+                                    <button commandfor="factory_reset" command="close">
+                                        Cancel
+                                    </button>
+                                </li>
+                            </menu>
+                        </main>
+                    </dialog>
                 </li>
                 <li>
                     <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
