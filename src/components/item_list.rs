@@ -399,17 +399,15 @@ pub fn List() -> impl IntoView {
                 children=move |(item_id, item)| {
                     let fallbacktext = item.text.clone();
                     let maintext = item.text.clone();
-                    let hidden_at_timestamp = item.hidden_at_timestamp();
-                    let hidden_at_timestamp2 = item.hidden_at_timestamp();
+                    let hidden_at_timestamp = item.hidden_at_timestamp().unwrap_or_default();
+                    let hidden_at_timestamp2 = item.hidden_at_timestamp().unwrap_or_default();
                     view! {
                         <Show
                             when=move || !item.is_hidden()
                             fallback=move || {
                                 view! {
                                     <dt>
-                                        <del datetime=hidden_at_timestamp
-                                            .clone()
-                                            .unwrap_or("".to_string())>
+                                        <del datetime=hidden_at_timestamp.to_string()>
                                             <pre>{fallbacktext.clone()}</pre>
                                         </del>
                                     </dt>
@@ -466,9 +464,7 @@ pub fn List() -> impl IntoView {
                                         </dt>
                                         <dd>{item_id.to_string()}</dd>
                                         <dt>Deleted at</dt>
-                                        <dd>
-                                            {hidden_at_timestamp2.clone().unwrap_or("None".to_string())}
-                                        </dd>
+                                        <dd>{hidden_at_timestamp2.to_string()}</dd>
                                     </dl>
                                 </details>
                             </dd>
