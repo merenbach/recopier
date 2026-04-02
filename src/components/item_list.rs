@@ -253,20 +253,7 @@ pub fn List() -> impl IntoView {
                         } else {
                             &pasted
                         };
-                        set_state.update(|s| {
-                            // No blanks
-                            if trimmed.is_empty() {
-                                return;
-                            }
-
-                            let item = Clipping::new(&trimmed);
-                            s.items.retain(|_, x| x.text != trimmed);
-                            // _ = s.items.push(item);
-                            _ = s.items.insert(Uuid::now_v7(), item);
-
-                            // s.items.sort_by_key(|x| Reverse(x.touched_at.get()));
-                            // s.dedup_by_key(|x| x.text); // not so useful with retain() call above
-                        });
+                        set_state.update(|s| s.add(trimmed));
                     }
                 }
                 Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),

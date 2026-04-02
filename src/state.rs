@@ -74,6 +74,22 @@ impl AppState {
         }
     }
 
+    /// Add a new clipping with the given string.
+    /// Add will replace any existing clippings with the same contents.
+    pub fn add(&mut self, x: &str) {
+        if x.is_empty() {
+            return;
+        }
+
+        let item = Clipping::new(&x);
+        self.items.retain(|_, y| y.text != x);
+        // _ = self.items.push(item);
+        _ = self.items.insert(Uuid::now_v7(), item);
+
+        // self.items.sort_by_key(|x| Reverse(x.touched_at.get()));
+        // self.items.dedup_by_key(|x| x.text); // not so useful with retain() call above
+    }
+
     pub fn delete_one(&mut self, id: &Uuid) {
         _ = self.items.remove(&id);
     }
