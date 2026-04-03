@@ -61,14 +61,6 @@ html {
     background-color: var(--attr-bgcolor);
 }
 
-pre,
-tt,
-code,
-kbd,
-samp {
-    font-family: "Courier New", Courier, monospace;
-}
-
 /* Respect LVHA order */
 a[href],
 a[href]:link,
@@ -130,17 +122,62 @@ a[href]:active img {
 
 /* --- Sensible additions --- */
 
-/* Ensure deleted text is crossed-out */
-del {
-    text-decoration: line-through;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong {
+    font-weight: bolder;
 }
 
-/* Underline inserted text */
-ins {
-    text-decoration: underline;
+i,
+cite,
+em,
+var,
+address {
+    font-style: italic;
+}
+
+pre,
+tt,
+code,
+kbd,
+samp {
+    font-family: "Courier New", Courier, monospace;
+}
+
+pre {
+    white-space: pre;
+}
+
+small,
+sub,
+sup {
+    font-size: smaller;
+}
+
+sub {
+    vertical-align: sub;
+}
+
+sup {
+    vertical-align: super;
+}
+
+s,
+del {
+    text-decoration: line-through;
 }
 
 hr {
     border: 1px inset;
     /* questionable */
+}
+
+u,
+ins {
+    text-decoration: underline;
 }
