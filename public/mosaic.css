@@ -1,8 +1,22 @@
 /* --- Base defaults --- */
 
-* {
+/* Start with Paul Irish's method:
+ * <https://www.paulirish.com/2012/box-sizing-border-box-ftw/>
+ *
+ * This facilitates cascading overrides.
+ * These should be the first two entries in the CSS file.
+ */
+html {
     box-sizing: border-box;
 }
+
+*,
+*:before,
+*:after {
+    box-sizing: inherit;
+}
+
+/* End Paul Irish's method */
 
 /* body {
     text-rendering: optimizeLegibility;
@@ -19,6 +33,26 @@
     --attr-flink: var(--attr-link);
     --attr-alink: #ff0000;
 }
+
+/* @media (prefers-color-scheme: light) {
+    :root {
+        --attr-text: #000;
+        --attr-bgcolor: #fff;
+        --attr-link: #11e;
+        --attr-vlink: #7e117e;
+        --attr-alink: #e11;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --attr-text: #fff;
+        --attr-bgcolor: #000;
+        --attr-link: #ee1;
+        --attr-vlink: #81ee81;
+        --attr-alink: #1ee;
+    }
+} */
 
 html {
     font-family: "Times New Roman", Times, serif;
