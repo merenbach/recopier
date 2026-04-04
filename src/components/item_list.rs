@@ -405,6 +405,8 @@ pub fn List() -> impl IntoView {
                     let created_at_timestamp2 = item.created_at_timestamp();
                     let hidden_at_timestamp2 = item.hidden_at_timestamp().unwrap_or_default();
                     let item_is_hidden = item.is_hidden();
+                    let item_debug_modal_id = format!("debug_{}", item_id.to_string());
+                    let item_debug_modal_title = format!("debug_title_{}", item_id.to_string());
                     view! {
                         <dt>
                             <pre>
@@ -452,25 +454,51 @@ pub fn List() -> impl IntoView {
                                         )>"Delete"</button>
                                     </li>
                                 </Show>
+                                <li>
+                                    <dialog
+                                        id=item_debug_modal_id.to_string()
+                                        aria-labelledby=item_debug_modal_title.to_string()
+                                    >
+                                        <header>
+                                            <h2 id=item_debug_modal_title.to_string()>"Debug"</h2>
+                                        </header>
+                                        <main>
+                                            <p>"All data will be erased."</p>
+                                            <dl>
+                                                // <dt>Text</dt>
+                                                // <dd>
+                                                // <pre>{maintext.to_string()}</pre>
+                                                // </dd>
+                                                <dt>
+                                                    <abbr title="Universally Unique Identifier">UUID</abbr>
+                                                </dt>
+                                                <dd>{item_id.to_string()}</dd>
+                                                <dt>Created at</dt>
+                                                <dd>{created_at_timestamp2.to_string()}</dd>
+                                                <dt>Hidden at</dt>
+                                                <dd>{hidden_at_timestamp2.to_string()}</dd>
+                                            </dl>
+                                            <menu>
+                                                <li>
+                                                    <button
+                                                        commandfor=item_debug_modal_id.to_string()
+                                                        command="close"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </li>
+                                            </menu>
+                                        </main>
+                                    </dialog>
+                                    <button
+                                        command="show-modal"
+                                        commandfor=item_debug_modal_id.to_string()
+                                    >
+                                        "Debug"
+                                    </button>
+                                </li>
                             </menu>
                         </dd>
-                        <Show when=move || state.get().show_debug>
-                            <dd>
-                                <details class="debug">
-                                    <summary>Debug</summary>
-                                    <dl>
-                                        <dt>
-                                            <abbr title="Universally Unique Identifier">UUID</abbr>
-                                        </dt>
-                                        <dd>{item_id.to_string()}</dd>
-                                        <dt>Created at</dt>
-                                        <dd>{created_at_timestamp2.to_string()}</dd>
-                                        <dt>Hidden at</dt>
-                                        <dd>{hidden_at_timestamp2.to_string()}</dd>
-                                    </dl>
-                                </details>
-                            </dd>
-                        </Show>
                     }
                 }
             />
