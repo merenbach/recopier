@@ -85,22 +85,27 @@ body {
 
 
 // .text-buttons button {
-//   display: block;
+//   display: inline-block;
 // }
 
 .text-buttons button::before {
   color: black;
   content: "[";
   display: inline-block;
-  padding: 0 0.25em;
+  padding-inline-end: 0.25em;
 }
 
 .text-buttons button::after {
   color: black;
   content: "]";
   display: inline-block;
-  padding: 0 0.25em;
+  padding-inline-start: 0.25em;
 }
+
+// .text-buttons button[disabled]::before,
+// .text-buttons button[disabled]::after {
+//   color: inherit;
+// }
 
 .debug {
   font-size: smaller;
