@@ -91,6 +91,7 @@ body {
 .text-buttons button::before {
   color: black;
   content: "[";
+  /* RTL will cause the content glyph to mirror */
   display: inline-block;
   padding-inline-end: 0.25em;
 }
@@ -98,9 +99,18 @@ body {
 .text-buttons button::after {
   color: black;
   content: "]";
+  /* RTL will cause the content glyph to mirror */
   display: inline-block;
   padding-inline-start: 0.25em;
 }
+
+// .text-buttons button:active::before {
+//   // color: inherit;
+// }
+
+// .text-buttons button:active::after {
+//   // color: inherit;
+// }
 
 // .text-buttons button[disabled]::before,
 // .text-buttons button[disabled]::after {
