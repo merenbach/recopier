@@ -404,59 +404,56 @@ pub fn List() -> impl IntoView {
                     let hidden_at_timestamp = item.hidden_at_timestamp().unwrap_or_default();
                     let created_at_timestamp2 = item.created_at_timestamp();
                     let hidden_at_timestamp2 = item.hidden_at_timestamp().unwrap_or_default();
+                    let item_is_hidden = item.is_hidden();
                     view! {
-                        <Show
-                            when=move || !item.is_hidden()
-                            fallback=move || {
-                                view! {
-                                    <dt>
-                                        <del datetime=hidden_at_timestamp.to_string()>
-                                            <pre>{fallbacktext.clone()}</pre>
-                                        </del>
-                                    </dt>
-                                    <dd>
-                                        <menu class="text-buttons">
+                        <dt>
+                            <pre>
+                                <Show when=move || item_is_hidden fallback=move || maintext.clone()>
+                                    <del datetime=hidden_at_timestamp
+                                        .to_string()>{fallbacktext.clone()}</del>
+                                </Show>
+                            </pre>
+                        </dt>
+                        <dd>
+                            <menu class="text-buttons">
+                                <Show
+                                    when=move || item_is_hidden
+                                    fallback=move || {
+                                        view! {
                                             <li>
-                                                <button on:click=move |_| on_show_item(
+                                                <button on:click=move |_| on_hide_item(
                                                     &item_id,
-                                                )>"Show"</button>
+                                                )>"Hide"</button>
                                             </li>
 
                                             <li>
-                                                <button on:click=move |_| on_delete_item(
+                                                <button on:click=move |_| on_copy_item(
                                                     &item_id,
-                                                )>"Delete"</button>
+                                                )>"Copy"</button>
                                             </li>
-                                        </menu>
-                                    </dd>
-                                }
-                            }
-                        >
-                            <dt>
-                                <pre>{maintext.clone()}</pre>
-                            </dt>
-                            <dd>
-                                <menu class="text-buttons">
+
+                                            <li>
+                                                <button on:click=move |_| on_touch_item(
+                                                    &item_id,
+                                                )>"Touch"</button>
+                                            </li>
+                                        }
+                                    }
+                                >
                                     <li>
-                                        <button on:click=move |_| on_hide_item(
+                                        <button on:click=move |_| on_show_item(
                                             &item_id,
-                                        )>"Hide"</button>
+                                        )>"Show"</button>
                                     </li>
 
                                     <li>
-                                        <button on:click=move |_| on_copy_item(
+                                        <button on:click=move |_| on_delete_item(
                                             &item_id,
-                                        )>"Copy"</button>
+                                        )>"Delete"</button>
                                     </li>
-
-                                    <li>
-                                        <button on:click=move |_| on_touch_item(
-                                            &item_id,
-                                        )>"Touch"</button>
-                                    </li>
-                                </menu>
-                            </dd>
-                        </Show>
+                                </Show>
+                            </menu>
+                        </dd>
                         <Show when=move || state.get().show_debug>
                             <dd>
                                 <details class="debug">
