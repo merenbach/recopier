@@ -410,9 +410,12 @@ pub fn List() -> impl IntoView {
                     view! {
                         <dt>
                             <pre>
-                                <Show when=move || item_is_hidden fallback=move || maintext.clone()>
+                                <Show
+                                    when=move || item_is_hidden
+                                    fallback=move || maintext.to_string()
+                                >
                                     <del datetime=hidden_at_timestamp
-                                        .to_string()>{fallbacktext.clone()}</del>
+                                        .to_string()>{fallbacktext.to_string()}</del>
                                 </Show>
                             </pre>
                         </dt>
