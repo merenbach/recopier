@@ -395,6 +395,16 @@ pub fn List() -> impl IntoView {
                     <span class="x">"x"</span>
                     " Show debug info"
                 </label>
+                <label>
+                    <input name="yo" type="radio" />
+                    <span class="x">"x"</span>
+                    " Hello"
+                </label>
+                <label>
+                    <input name="yo" type="radio" />
+                    <span class="x">"x"</span>
+                    " Goodbye"
+                </label>
             </div>
         </fieldset>
 

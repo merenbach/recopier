@@ -184,7 +184,8 @@ dialog .text-buttons {
 }
 
 
-.text-buttons input[type="checkbox"] {
+.text-buttons input[type="checkbox"],
+.text-buttons input[type="radio"] {
   // display: none;
   appearance: none;
   outline: none;
@@ -202,7 +203,8 @@ dialog .text-buttons {
   // text-decoration: underline;
 }
 
-.text-buttons label:has(input[type="checkbox"]) {
+.text-buttons label:has(input[type="checkbox"]),
+.text-buttons label:has(input[type="radio"]) {
   -webkit-user-select: none;
   cursor: pointer;
   user-select: none;
@@ -218,33 +220,53 @@ dialog .text-buttons {
 
 .text-buttons .x::before {
   color: var(--attr-text);
-  content: "[";
-  /* RTL will cause the content glyph to mirror */
   display: inherit;
   padding-inline-end: var(--text-checkbox-padding);
 }
 
 .text-buttons .x::after {
   color: var(--attr-text);
-  content: "]";
-  /* RTL will cause the content glyph to mirror */
   display: inherit;
   padding-inline-start: var(--text-checkbox-padding);
 }
 
-.text-buttons input[type="checkbox"]:focus-visible+.x {
+.text-buttons input[type="checkbox"]+.x::before {
+  /* RTL will cause the content glyph to mirror */
+  content: "[";
+}
+
+.text-buttons input[type="checkbox"]+.x::after {
+  /* RTL will cause the content glyph to mirror */
+  content: "]";
+}
+
+.text-buttons input[type="radio"]+.x::before {
+  /* RTL will cause the content glyph to mirror */
+  content: "(";
+}
+
+.text-buttons input[type="radio"]+.x::after {
+  /* RTL will cause the content glyph to mirror */
+  content: ")";
+}
+
+.text-buttons input[type="checkbox"]:focus-visible+.x,
+.text-buttons input[type="radio"]:focus-visible+.x {
   outline: 2px dotted blue;
 }
 
-.text-buttons input[type="checkbox"]:checked+.x {
+.text-buttons input[type="checkbox"]:checked+.x,
+.text-buttons input[type="radio"]:checked+.x {
   color: var(--attr-link);
 }
 
-.text-buttons input[type="checkbox"]:active+.x {
+.text-buttons input[type="checkbox"]:active+.x,
+.text-buttons input[type="radio"]:active+.x {
   text-decoration-color: var(--attr-alink);
 }
 
-.text-buttons input[type="checkbox"]:checked:active+.x {
+.text-buttons input[type="checkbox"]:checked:active+.x,
+.text-buttons input[type="radio"]:checked:active+.x {
   color: var(--attr-alink);
 }
 
