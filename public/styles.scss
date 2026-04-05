@@ -20,6 +20,7 @@
   --attr-vlink: #7e117e;
   --attr-alink: #e11;
   --text-button-padding: 0.25em;
+  --text-checkbox-padding: 0.125em;
 }
 
 body {
@@ -220,7 +221,7 @@ dialog .text-buttons {
   content: "[";
   /* RTL will cause the content glyph to mirror */
   display: inherit;
-  padding-inline-end: 0.125em;
+  padding-inline-end: var(--text-checkbox-padding);
 }
 
 .text-buttons .x::after {
@@ -228,7 +229,7 @@ dialog .text-buttons {
   content: "]";
   /* RTL will cause the content glyph to mirror */
   display: inherit;
-  padding-inline-start: 0.125em;
+  padding-inline-start: var(--text-checkbox-padding);
 }
 
 .text-buttons input[type="checkbox"]:focus-visible+.x {
