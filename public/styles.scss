@@ -21,7 +21,7 @@
   --attr-alink: #e11;
   --text-button-padding: 0.25em;
   --text-checkbox-padding: 0.125em;
-  --text-button-disabled-color: gray;
+  --text-button-disabled-color: rgba(1, 1, 1, .5);
 }
 
 body {
@@ -119,7 +119,7 @@ body {
 
 
 .text-buttons button[disabled] {
-  color: var(--attr-text);
+  color: var(--text-button-disabled-color);
   cursor: not-allowed;
 }
 
