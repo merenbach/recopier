@@ -68,7 +68,7 @@ body {
 
 .text-buttons button[disabled],
 .text-buttons button[disabled]:active {
-  color: var(--text-button-disabled-color);
+  // color: var(--text-button-disabled-color);
   text-decoration: none;
 }
 
@@ -116,6 +116,18 @@ body {
 .text-buttons button:focus-visible {
   outline: 2px dotted blue;
 }
+
+
+.text-buttons button[disabled] {
+  color: var(--attr-text);
+  cursor: not-allowed;
+}
+
+.text-buttons button[disabled]::before,
+.text-buttons button[disabled]::after {
+  color: var(--text-button-disabled-color);
+}
+
 
 // .text-buttons button:focus-visible::before,
 // .text-buttons button:focus-visible::after {
@@ -212,6 +224,11 @@ dialog .text-buttons {
   user-select: none;
 }
 
+.text-buttons label:has(input[type="checkbox"]:disabled),
+.text-buttons label:has(input[type="radio"]:disabled) {
+  cursor: not-allowed;
+}
+
 .text-buttons .x {
   color: transparent;
   display: inline-block;
@@ -282,10 +299,17 @@ dialog .text-buttons {
   color: var(--text-button-disabled-color);
 }
 
-.text-buttons label:has(input[type="checkbox"]:disabled),
-.text-buttons label:has(input[type="radio"]:disabled) {
+.text-buttons input[type="checkbox"]:disabled+.x::before,
+.text-buttons input[type="checkbox"]:disabled+.x::after,
+.text-buttons input[type="radio"]:disabled+.x::before,
+.text-buttons input[type="radio"]:disabled+.x::after {
   color: var(--text-button-disabled-color);
 }
+
+// .text-buttons label:has(input[type="checkbox"]:disabled),
+// .text-buttons label:has(input[type="radio"]:disabled) {
+//   color: var(--text-button-disabled-color);
+// }
 
 
 // .specialcheck input[type="checkbox"]:focus-visible+.x::before .specialcheck input[type="checkbox"]:focus-visible+.x::after {
