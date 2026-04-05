@@ -356,6 +356,7 @@ pub fn List() -> impl IntoView {
             </menu>
             <div class="buttons text-buttons">
                 <label class="specialcheck">
+                    // <span class="x">"x"</span>
                     <input
                         type="checkbox"
                         on:change=on_set_show_hidden

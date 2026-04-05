@@ -229,13 +229,34 @@ dialog .text-buttons {
 //   text-decoration: underline;
 // }
 
+
+// .specialcheck input[type="checkbox"]:focus-visible {
+//   // font-family: monospace;
+//   // text-decoration: underline;
+// }
+
+// .specialcheck .x {
+//   color: transparent;
+//   display: inline-block;
+// }
+
 .specialcheck input[type="checkbox"]::before {
   content: "x";
   color: transparent;
   // width: 1em;
   display: inline-block;
+  // text-decoration: underline;
   // font-family: monospace;
   // text-decoration: underline;
+  padding-inline-end: 0.25em;
+}
+
+.specialcheck input[type="checkbox"] {
+  outline: none;
+}
+
+.specialcheck:has(input[type="checkbox"]:focus-visible) {
+  outline: 2px dotted;
 }
 
 .specialcheck input[type="checkbox"]:checked::before {
@@ -251,13 +272,12 @@ dialog .text-buttons {
   padding-inline-end: 0.125em;
 }
 
-.specialcheck input[type="checkbox"]::after {
+.specialcheck:has(input[type="checkbox"])::after {
   color: black;
   content: "]";
   /* RTL will cause the content glyph to mirror */
   display: inline-block;
   padding-inline-start: 0.125em;
-  padding-inline-end: 0.25em;
 }
 
 // .specialcheck:has(input[type="checkbox"]:checked)::before {
