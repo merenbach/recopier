@@ -306,10 +306,10 @@ dialog .text-buttons {
   color: var(--text-button-disabled-color);
 }
 
-// .text-buttons label:has(input[type="checkbox"]:disabled),
-// .text-buttons label:has(input[type="radio"]:disabled) {
-//   color: var(--text-button-disabled-color);
-// }
+.text-buttons label:has(input[type="checkbox"]:disabled),
+.text-buttons label:has(input[type="radio"]:disabled) {
+  color: var(--text-button-disabled-color);
+}
 
 
 // .specialcheck input[type="checkbox"]:focus-visible+.x::before .specialcheck input[type="checkbox"]:focus-visible+.x::after {
