@@ -355,13 +355,13 @@ pub fn List() -> impl IntoView {
                 </li>
             </menu>
             <div class="buttons text-buttons">
-                <label class="specialcheck">
-                    // <span class="x">"x"</span>
+                <label>
                     <input
                         type="checkbox"
                         on:change=on_set_show_hidden
                         prop:checked=move || state.get().show_hidden
                     />
+                    <span class="x">"x"</span>
                     "Show hidden"
                 </label>
                 <label>
@@ -370,6 +370,7 @@ pub fn List() -> impl IntoView {
                         on:change=on_set_reverse_list
                         prop:checked=move || state.get().reverse
                     />
+                    <span class="x">"x"</span>
                     "Reverse sort"
                 </label>
                 <label>
@@ -379,6 +380,7 @@ pub fn List() -> impl IntoView {
                         prop:checked=move || state.get().trim_spaces
                     />
                     // <input type="checkbox" bind:checked=state.get().reverse />
+                    <span class="x">"x"</span>
                     "Trim spaces on paste"
                 </label>
                 <label>
@@ -390,6 +392,7 @@ pub fn List() -> impl IntoView {
                         prop:checked=move || state.get().show_debug
                     />
                     // <input type="checkbox" bind:checked=state.get().reverse />
+                    <span class="x">"x"</span>
                     "Show debug info"
                 </label>
             </div>

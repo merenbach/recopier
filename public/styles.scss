@@ -55,6 +55,7 @@ body {
   border: none;
   padding: 0;
   user-select: none;
+  -webkit-user-select: none;
 
   color: var(--attr-link);
   font-family: inherit;
@@ -90,20 +91,33 @@ body {
 // }
 
 .text-buttons button::before {
-  color: black;
+  color: var(--attr-text);
   content: "[";
   /* RTL will cause the content glyph to mirror */
   display: inline-block;
+  // outline: none;
+  // box-shadow: none;
   padding-inline-end: var(--text-button-padding);
 }
 
 .text-buttons button::after {
-  color: black;
+  color: var(--attr-text);
   content: "]";
   /* RTL will cause the content glyph to mirror */
   display: inline-block;
+  // outline: none;
+  // box-shadow: none;
   padding-inline-start: var(--text-button-padding);
 }
+
+.text-buttons button:focus-visible {
+  outline: 2px dotted blue;
+}
+
+// .text-buttons button:focus-visible::before,
+// .text-buttons button:focus-visible::after {
+//   outline: 2px dotted red;
+// }
 
 // .text-buttons input[type="checkbox"] {
 //   display: inline-block;
@@ -169,51 +183,99 @@ dialog .text-buttons {
 }
 
 
-.specialcheck input[type="checkbox"] {
+.text-buttons input[type="checkbox"] {
   // display: none;
   appearance: none;
+  outline: none;
+
+  // display: block;
+  // background: transparent;
+  // border: none;
+  // padding: 0;
+  // user-select: none;
+
+  // // color: var(--attr-link);
+  // font-family: inherit;
+  // font-size: inherit;
+  // cursor: pointer;
+  // text-decoration: underline;
 }
 
-.specialcheck {
-  // border: solid 3px;
-  // border-top-color: lightgray;
-  // border-left-color: lightgray;
-  // border-right-color: darkgray;
-  // border-bottom-color: darkgray;
-
-  // padding: 0.125em 0.25em;
-  user-select: none;
-}
-
-
-.specialcheck:has(input[type="checkbox"]) {
-  // border-top-color: darkgray;
-  // border-left-color: darkgray;
-  // border-right-color: lightgray;
-  // border-bottom-color: lightgray;
-  // background-color: rgba(0, 0, 0, 0.5);
-  display: block;
-  background: transparent;
-  border: none;
-  padding: 0;
-  user-select: none;
-
+.text-buttons label:has(input[type="checkbox"]) {
+  -webkit-user-select: none;
   color: var(--attr-link);
-  font-family: inherit;
-  font-size: inherit;
   cursor: pointer;
   text-decoration: underline;
+  user-select: none;
+}
+
+.text-buttons label:has(input[type="checkbox"]:active) {
+  color: var(--attr-alink);
+}
+
+.text-buttons .x {
+  color: transparent;
+  display: inline-block;
+  // padding-inline-end: 0.25em;
+}
+
+.text-buttons .x::before {
+  color: var(--attr-text);
+  content: "[";
+  /* RTL will cause the content glyph to mirror */
+  display: inherit;
+  padding-inline-end: 0.125em;
+}
+
+.text-buttons .x::after {
+  color: var(--attr-text);
+  content: "]";
+  /* RTL will cause the content glyph to mirror */
+  display: inherit;
+  padding-inline-start: 0.125em;
+}
+
+.text-buttons label:focus-within .x {
+  outline: 2px dotted blue;
+}
+
+.text-buttons input[type="checkbox"]:checked+.x {
+  color: var(--attr-text);
 }
 
 
-.specialcheck:has(input[type="checkbox"]:active) {
-  // border-top-color: darkgray;
-  // border-left-color: darkgray;
-  // border-right-color: lightgray;
-  // border-bottom-color: lightgray;
-  // background-color: rgba(0, 0, 0, 0.5);
-  color: red;
-}
+// .specialcheck input[type="checkbox"]:focus-visible+.x::before .specialcheck input[type="checkbox"]:focus-visible+.x::after {
+//   outline: none;
+// }
+
+// .specialcheck:has(input[type="checkbox"]) {
+//   // border-top-color: darkgray;
+//   // border-left-color: darkgray;
+//   // border-right-color: lightgray;
+//   // border-bottom-color: lightgray;
+//   // background-color: rgba(0, 0, 0, 0.5);
+//   display: block;
+//   background: transparent;
+//   border: none;
+//   padding: 0;
+//   user-select: none;
+
+//   color: var(--attr-link);
+//   font-family: inherit;
+//   font-size: inherit;
+//   cursor: pointer;
+//   text-decoration: underline;
+// }
+
+
+// .specialcheck:has(input[type="checkbox"]:active) {
+//   // border-top-color: darkgray;
+//   // border-left-color: darkgray;
+//   // border-right-color: lightgray;
+//   // border-bottom-color: lightgray;
+//   // background-color: rgba(0, 0, 0, 0.5);
+//   color: red;
+// }
 
 // .specialcheck input[type="checkbox"] {
 //   // display: block;
@@ -240,45 +302,42 @@ dialog .text-buttons {
 //   display: inline-block;
 // }
 
-.specialcheck input[type="checkbox"]::before {
-  content: "x";
-  color: transparent;
-  // width: 1em;
-  display: inline-block;
-  // text-decoration: underline;
-  // font-family: monospace;
-  // text-decoration: underline;
-  padding-inline-end: 0.25em;
-}
+// .specialcheck input[type="checkbox"]::before {
+//   content: "x";
+//   color: transparent;
+//   // width: 1em;
+//   display: inline-block;
+//   // text-decoration: underline;
+//   // font-family: monospace;
+//   // text-decoration: underline;
+//   padding-inline-end: 0.25em;
+// }
 
-.specialcheck input[type="checkbox"] {
-  outline: none;
-}
 
-.specialcheck:has(input[type="checkbox"]:focus-visible) {
-  outline: 2px dotted;
-}
+// .specialcheck:has(input[type="checkbox"]:focus-visible) {
+//   outline: 2px dotted;
+// }
 
-.specialcheck input[type="checkbox"]:checked::before {
-  color: inherit;
-  // text-decoration: underline;
-}
+// .specialcheck input[type="checkbox"]:checked::before {
+//   color: inherit;
+//   // text-decoration: underline;
+// }
 
-.specialcheck:has(input[type="checkbox"])::before {
-  color: black;
-  content: "[";
-  /* RTL will cause the content glyph to mirror */
-  display: inline-block;
-  padding-inline-end: 0.125em;
-}
+// .specialcheck:has(input[type="checkbox"])::before {
+//   color: black;
+//   content: "[";
+//   /* RTL will cause the content glyph to mirror */
+//   display: inline-block;
+//   padding-inline-end: 0.125em;
+// }
 
-.specialcheck:has(input[type="checkbox"])::after {
-  color: black;
-  content: "]";
-  /* RTL will cause the content glyph to mirror */
-  display: inline-block;
-  padding-inline-start: 0.125em;
-}
+// .specialcheck:has(input[type="checkbox"])::after {
+//   color: black;
+//   content: "]";
+//   /* RTL will cause the content glyph to mirror */
+//   display: inline-block;
+//   padding-inline-start: 0.125em;
+// }
 
 // .specialcheck:has(input[type="checkbox"]:checked)::before {
 //   color: blue;
