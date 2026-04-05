@@ -203,19 +203,15 @@ dialog .text-buttons {
 
 .text-buttons label:has(input[type="checkbox"]) {
   -webkit-user-select: none;
-  color: var(--attr-link);
   cursor: pointer;
-  text-decoration: underline;
   user-select: none;
-}
-
-.text-buttons label:has(input[type="checkbox"]:active) {
-  color: var(--attr-alink);
 }
 
 .text-buttons .x {
   color: transparent;
   display: inline-block;
+  text-decoration: underline;
+  text-decoration-color: var(--attr-link);
   // padding-inline-end: 0.25em;
 }
 
@@ -235,12 +231,20 @@ dialog .text-buttons {
   padding-inline-start: 0.125em;
 }
 
-.text-buttons label:focus-within .x {
+.text-buttons input[type="checkbox"]:focus-visible+.x {
   outline: 2px dotted blue;
 }
 
 .text-buttons input[type="checkbox"]:checked+.x {
-  color: var(--attr-text);
+  color: var(--attr-link);
+}
+
+.text-buttons input[type="checkbox"]:active+.x {
+  text-decoration-color: var(--attr-alink);
+}
+
+.text-buttons input[type="checkbox"]:checked:active+.x {
+  color: var(--attr-alink);
 }
 
 
