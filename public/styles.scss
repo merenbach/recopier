@@ -21,6 +21,7 @@
   --attr-alink: #e11;
   --text-button-padding: 0.25em;
   --text-checkbox-padding: 0.125em;
+  --text-button-disabled-color: gray;
 }
 
 body {
@@ -67,7 +68,8 @@ body {
 
 .text-buttons button[disabled],
 .text-buttons button[disabled]:active {
-  color: gray;
+  color: var(--text-button-disabled-color);
+  text-decoration: none;
 }
 
 #entries pre {
@@ -268,6 +270,21 @@ dialog .text-buttons {
 .text-buttons input[type="checkbox"]:checked:active+.x,
 .text-buttons input[type="radio"]:checked:active+.x {
   color: var(--attr-alink);
+}
+
+.text-buttons input[type="checkbox"]:disabled+.x,
+.text-buttons input[type="radio"]:disabled+.x {
+  text-decoration: none;
+}
+
+.text-buttons input[type="checkbox"]:checked:disabled+.x,
+.text-buttons input[type="radio"]:checked:disabled+.x {
+  color: var(--text-button-disabled-color);
+}
+
+.text-buttons label:has(input[type="checkbox"]:disabled),
+.text-buttons label:has(input[type="radio"]:disabled) {
+  color: var(--text-button-disabled-color);
 }
 
 
