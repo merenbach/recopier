@@ -495,7 +495,7 @@ pub fn List() -> impl IntoView {
                                                 <dt>Hidden at</dt>
                                                 <dd>{hidden_at_timestamp2.to_string()}</dd>
                                             </dl>
-                                            <menu>
+                                            <menu class="text-buttons">
                                                 <li>
                                                     <button
                                                         commandfor=item_debug_modal_id.to_string()
