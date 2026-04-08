@@ -35,7 +35,7 @@ rustflags = ["--cfg=web_sys_unstable_apis"]
 
 - Use Leptos stores so we don't need janky string clones
 - Add more errors and make errors more consistent, logging more effectively
-- Should I move reversing back to a checkbox?
+- Handle indeterminate state for checkboxes and radio buttons
 - Add move-to-top ("touch") functionality that updates the date
 - Add search field?
 - Allow sorting alphabetically?
