@@ -32,7 +32,9 @@ use uuid::Uuid;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen_futures::spawn_local;
-use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
+use web_sys::{
+    Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console, window,
+};
 
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
@@ -57,18 +59,33 @@ fn copy_text(x: &str) {
     });
 }
 
-fn create_link() -> Result<HtmlAnchorElement, String> {
-    let window = web_sys::window().ok_or_else(|| "no window found")?;
-    let document = window.document().ok_or_else(|| "no document found")?;
-    document
+/// Get the window.document or return an error.
+fn get_document() -> Result<Document, JsValue> {
+    window()
+        .ok_or_else(|| JsValue::from("no window found"))?
+        .document()
+        .ok_or_else(|| JsValue::from("no document found"))
+}
+
+/* oooof can we do this instead??
+use leptos::html;
+
+let my_anchor = html::a()
+    .attr("href", "https://leptos.dev")
+    .attr("target", "_blank")
+    .child("Visit Leptos");
+ */
+
+fn create_link() -> Result<HtmlAnchorElement, JsValue> {
+    get_document()?
         .create_element("a")
-        .map_err(|e| format!("failed to create element: {:?}", e))?
+        .map_err(|e| JsValue::from(format!("failed to create element: {:?}", e)))?
         .dyn_into::<HtmlAnchorElement>()
-        .map_err(|e| format!("failed cast to anchor element: {:?}", e))
+        .map_err(|e| JsValue::from(format!("failed cast to anchor element: {:?}", e)))
 }
 
 /// Export the supplied text to a file.
-fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), String> {
+fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
     let link = create_link()?;
 
     let blob = Blob::new_with_options(x, Some(mimetype));
