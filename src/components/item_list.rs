@@ -57,18 +57,25 @@ fn copy_text(x: &str) {
     });
 }
 
+// |link, url, filename| {
+//     link.set_href(url)
+//     link.set_download(filename)
+//     link.click()
+//     link.remove()
+// }
+
 /// Export the supplied text to a file.
 fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
-    let blob = Blob::new_with_options(x, Some(mimetype));
-    let object_url = ObjectUrl::from(blob);
-
     let window = web_sys::window().ok_or("no window found")?;
     let document = window.document().ok_or("no document found")?;
     let link = document.create_element("a")?;
 
     match link.dyn_into::<HtmlAnchorElement>() {
         Ok(link) => {
-            link.set_href(object_url.as_ref());
+            let blob = Blob::new_with_options(x, Some(mimetype));
+            let object_url = ObjectUrl::from(blob);
+
+            link.set_href(&object_url);
             link.set_download(filename);
             link.click();
             link.remove();
