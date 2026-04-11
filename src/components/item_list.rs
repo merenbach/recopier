@@ -66,6 +66,23 @@ let my_anchor = html::a()
     .child("Visit Leptos");
  */
 
+fn export(exportable: &BTreeMap<Uuid, Clipping>) -> Result<(), JsValue> {
+    let exportable = serde_json::to_string(exportable);
+    match exportable {
+        Ok(json_string) => {
+            console::log_1(&JsValue::from_str("Exporting!"));
+            if let Err(x) = export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE) {
+                console::error_1(&format!("could not export: {:?}", x).into());
+            }
+        }
+        Err(e) => {
+            console::error_1(&format!("Failed to read text: {:?}", e).into());
+        }
+    };
+
+    Ok(())
+}
+
 fn create_link() -> Result<HtmlAnchorElement, JsValue> {
     get_document()?
         .create_element("a")
@@ -189,19 +206,9 @@ pub fn List() -> impl IntoView {
             .is_none()
     };
 
-    let on_export_items = move |_| {
-        let exportable = serde_json::to_string(&state.get().items);
-        match exportable {
-            Ok(json_string) => {
-                console::log_1(&JsValue::from_str("Exporting!"));
-                if let Err(x) = export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE) {
-                    console::error_1(&format!("could not export: {:?}", x).into());
-                }
-            }
-            Err(e) => {
-                console::error_1(&format!("Failed to read text: {:?}", e).into());
-            }
-        };
+    let on_export_items = move |_| match export(&state.get().items) {
+        Ok(_) => console::log_1(&JsValue::from_str("Exporting!")),
+        Err(e) => console::error_1(&format!("Failed to export: {:?}", e).into()),
     };
 
     let on_paste_item = move |_| {
