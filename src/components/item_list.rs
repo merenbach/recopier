@@ -56,15 +56,14 @@ fn copy_text(x: &str) {
     });
 }
 
-fn export_text(x: &str, mime_type: &str) {
+fn export_text(x: &str, mime_type: &str) -> Result<(), JsValue> {
     let blob = Blob::new_with_options(x, Some(mime_type));
     let object_url = ObjectUrl::from(blob);
 
-    let window = web_sys::window().expect("no window found");
-    let document = window.document().expect("no window.document found");
-    let link = document
-        .create_element("a")
-        .expect("could not create anchor");
+    let window = web_sys::window().ok_or("no window found")?;
+    let document = window.document().ok_or("no document found")?;
+    let link = document.create_element("a")?;
+
     match link.dyn_into::<HtmlAnchorElement>() {
         Ok(link) => {
             link.set_href(object_url.as_ref());
@@ -72,12 +71,11 @@ fn export_text(x: &str, mime_type: &str) {
             link.click();
 
             link.remove();
+
+            Ok(())
         }
-        Err(e) => {
-            console::error_1(&format!("Failed to create download link: {:?}", e).into());
-        }
-    };
-    // console::log_1(&JsValue::from_str("Exporting!"));
+        Err(e) => Err(format!("failed to create download link: {:?}", e).into()),
+    }
 }
 
 /// A List representing the contents of the clipboard manager.
@@ -185,7 +183,9 @@ pub fn List() -> impl IntoView {
         match exportable {
             Ok(json_string) => {
                 console::log_1(&JsValue::from_str("Exporting!"));
-                export_text(&json_string, "application/json");
+                if let Err(x) = export_text(&json_string, "application/json") {
+                    console::error_1(&format!("could not export: {:?}", x).into());
+                }
             }
             Err(e) => {
                 console::error_1(&format!("Failed to read text: {:?}", e).into());
