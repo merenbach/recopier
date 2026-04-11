@@ -28,6 +28,7 @@ use leptos_router::{components::*, path};
 mod components;
 mod pages;
 pub mod state;
+mod utils;
 
 use crate::pages::home::Home;
 use crate::pages::not_found::NotFound;

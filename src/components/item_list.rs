@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 use crate::state::{AppState, Clipping};
+use crate::utils::{get_clipboard, get_document};
 use chrono::Utc;
 use gloo_file::futures::{read_as_bytes, read_as_text};
 use gloo_file::{Blob, FileList, ObjectUrl};
@@ -33,26 +34,11 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen_futures::spawn_local;
 use web_sys::{
-    Clipboard, Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console,
-    window,
+    Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console, window,
 };
 
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
-
-/// Get the window.document or return an error.
-fn get_document() -> Result<Document, JsValue> {
-    window()
-        .ok_or_else(|| JsValue::from("no window found"))?
-        .document()
-        .ok_or_else(|| JsValue::from("no document found"))
-}
-
-/// Get the window.navigator.clipboard or return an error.
-fn get_clipboard() -> Result<Clipboard, JsValue> {
-    let window = window().ok_or_else(|| JsValue::from("no window found"))?;
-    Ok(window.navigator().clipboard())
-}
 
 fn copy_text(x: &str) -> Result<(), JsValue> {
     let text_to_copy = x.to_string();
