@@ -57,33 +57,27 @@ fn copy_text(x: &str) {
     });
 }
 
-// |link, url, filename| {
-//     link.set_href(url)
-//     link.set_download(filename)
-//     link.click()
-//     link.remove()
-// }
-
-/// Export the supplied text to a file.
-fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
+fn create_link() -> Result<HtmlAnchorElement, JsValue> {
     let window = web_sys::window().ok_or("no window found")?;
     let document = window.document().ok_or("no document found")?;
     let link = document.create_element("a")?;
+    link.dyn_into::<HtmlAnchorElement>()
+        .map_err(|e| format!("failed to create download link: {:?}", e).into())
+}
 
-    match link.dyn_into::<HtmlAnchorElement>() {
-        Ok(link) => {
-            let blob = Blob::new_with_options(x, Some(mimetype));
-            let object_url = ObjectUrl::from(blob);
+/// Export the supplied text to a file.
+fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
+    let link = create_link()?;
 
-            link.set_href(&object_url);
-            link.set_download(filename);
-            link.click();
-            link.remove();
+    let blob = Blob::new_with_options(x, Some(mimetype));
+    let object_url = ObjectUrl::from(blob);
 
-            Ok(())
-        }
-        Err(e) => Err(format!("failed to create download link: {:?}", e).into()),
-    }
+    link.set_href(&object_url);
+    link.set_download(filename);
+    link.click();
+    link.remove();
+
+    Ok(())
 }
 
 /// A List representing the contents of the clipboard manager.
