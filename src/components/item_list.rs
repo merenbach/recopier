@@ -33,20 +33,33 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen_futures::spawn_local;
 use web_sys::{
-    Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console, window,
+    Clipboard, Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console,
+    window,
 };
 
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
 
-fn copy_text(x: &str) {
+/// Get the window.document or return an error.
+fn get_document() -> Result<Document, JsValue> {
+    window()
+        .ok_or_else(|| JsValue::from("no window found"))?
+        .document()
+        .ok_or_else(|| JsValue::from("no document found"))
+}
+
+/// Get the window.navigator.clipboard or return an error.
+fn get_clipboard() -> Result<Clipboard, JsValue> {
+    let window = window().ok_or_else(|| JsValue::from("no window found"))?;
+    Ok(window.navigator().clipboard())
+}
+
+fn copy_text(x: &str) -> Result<(), JsValue> {
     let text_to_copy = x.to_string();
+
+    let clipboard = get_clipboard()?;
+
     spawn_local(async move {
-        let window = window().expect("should have a window in this context");
-        let navigator = window.navigator();
-
-        let clipboard = navigator.clipboard();
-
         // The write_text method returns a Promise, which is converted to a JsFuture
         let promise = clipboard.write_text(&text_to_copy);
 
@@ -57,14 +70,8 @@ fn copy_text(x: &str) {
             Err(err) => console::error_1(&format!("Failed to copy text: {:?}", err).into()),
         }
     });
-}
 
-/// Get the window.document or return an error.
-fn get_document() -> Result<Document, JsValue> {
-    window()
-        .ok_or_else(|| JsValue::from("no window found"))?
-        .document()
-        .ok_or_else(|| JsValue::from("no document found"))
+    Ok(())
 }
 
 /* oooof can we do this instead??
