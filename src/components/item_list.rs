@@ -22,7 +22,6 @@
 
 use crate::state::{AppState, Clipping};
 use crate::utils::{get_clipboard, get_document};
-use chrono::Utc;
 use gloo_file::futures::{read_as_bytes, read_as_text};
 use gloo_file::{Blob, FileList, ObjectUrl};
 use leptos::prelude::codee::string::JsonSerdeCodec;
@@ -33,9 +32,7 @@ use uuid::Uuid;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use wasm_bindgen_futures::spawn_local;
-use web_sys::{
-    Document, FileReader, HtmlAnchorElement, HtmlInputElement, Navigator, console, window,
-};
+use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
