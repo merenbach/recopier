@@ -57,16 +57,18 @@ fn copy_text(x: &str) {
     });
 }
 
-fn create_link() -> Result<HtmlAnchorElement, JsValue> {
-    let window = web_sys::window().ok_or("no window found")?;
-    let document = window.document().ok_or("no document found")?;
-    let link = document.create_element("a")?;
-    link.dyn_into::<HtmlAnchorElement>()
-        .map_err(|e| format!("failed to create download link: {:?}", e).into())
+fn create_link() -> Result<HtmlAnchorElement, String> {
+    let window = web_sys::window().ok_or_else(|| "no window found")?;
+    let document = window.document().ok_or_else(|| "no document found")?;
+    document
+        .create_element("a")
+        .map_err(|e| format!("failed to create element: {:?}", e))?
+        .dyn_into::<HtmlAnchorElement>()
+        .map_err(|e| format!("failed cast to anchor element: {:?}", e))
 }
 
 /// Export the supplied text to a file.
-fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
+fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), String> {
     let link = create_link()?;
 
     let blob = Blob::new_with_options(x, Some(mimetype));
