@@ -56,70 +56,28 @@ fn copy_text(x: &str) {
     });
 }
 
-fn export_text(x: &str) {
-    // TODO: how important are async and spawn_local here?
-    let json_string = x.to_string();
-    spawn_local(async move {
-        // console::log_1(&JsValue::from_str(&x));
+fn export_text(x: &str, mime_type: &str) {
+    let blob = Blob::new_with_options(x, Some(mime_type));
+    let object_url = ObjectUrl::from(blob);
 
-        // let encoded = urlencoding::encode(&json_string);
-        // let data_uri = format!("data:application/json;charset=utf-8,{}", encoded);
-        // let json_str = serde_json::to_string(&state.get().names).map_err(|e| e.to_string())?;
-        /*let json_str = serde_json::to_string(&state.get().items)
-        .map_err(|e| e.to_string())
-        .unwrap();*/
+    let window = web_sys::window().expect("no window found");
+    let document = window.document().expect("no window.document found");
+    let link = document
+        .create_element("a")
+        .expect("could not create anchor");
+    match link.dyn_into::<HtmlAnchorElement>() {
+        Ok(link) => {
+            link.set_href(object_url.as_ref());
+            link.set_download(EXPORT_FILENAME);
+            link.click();
 
-        // let object_url = create_object_url_from_string(&json_str);
-        let blob = Blob::new_with_options(json_string.as_str(), Some("application/json"));
-        let object_url = ObjectUrl::from(blob);
-
-        // 3. Create anchor, 4. Simulate click
-        let window = web_sys::window().expect("should have a window in this context");
-        let document = window.document().unwrap();
-        let link = document.create_element("a").unwrap();
-        match link.dyn_into::<HtmlAnchorElement>() {
-            Ok(link) => {
-                link.set_href(object_url.as_ref());
-                link.set_download(EXPORT_FILENAME);
-                link.click();
-
-                link.remove();
-            }
-            Err(e) => {
-                console::error_1(&format!("Failed to create download link: {:?}", e).into());
-            }
-        };
-        // console::log_1(&JsValue::from_str("Exporting!"));
-    });
-
-    /*let array = js_sys::Uint8Array::from(text_bytes.as_slice());
-    let blob_parts = js_sys::Array::new();
-    blob_parts.push(&array);
-
-    let mut blob_property_bag = BlobPropertyBag::new();
-    blob_property_bag.type_("text/plain");
-
-    let blob = Blob::new_with_u8_array_sequence_and_options(
-        &blob_parts,
-        &blob_property_bag
-    ).expect("Failed to create blob");
-
-            // 2. Create an object URL
-    let url = Url::create_object_url_with_blob(&blob).expect("Failed to create object URL");
-
-    // 3. Create a link element and trigger download
-    let link = document.create_element("a").expect("Failed to create anchor element");
-    link.set_attribute("href", &url).expect("Failed to set href");
-    link.set_attribute("download", "my_download_file.txt").expect("Failed to set download attribute");
-
-    // Append to body and click
-    document.body().expect("body not found").append_child(&link).expect("Failed to append link");
-    link.dyn_ref::<web_sys::HtmlElement>().expect("Failed to cast to HtmlElement").click();
-
-    // Cleanup: remove link and revoke object URL
-    document.body().expect("body not found").remove_child(&link).expect("Failed to remove link");
-    Url::revoke_object_url(&url).expect("Failed to revoke object URL");
-    */
+            link.remove();
+        }
+        Err(e) => {
+            console::error_1(&format!("Failed to create download link: {:?}", e).into());
+        }
+    };
+    // console::log_1(&JsValue::from_str("Exporting!"));
 }
 
 /// A List representing the contents of the clipboard manager.
@@ -227,7 +185,7 @@ pub fn List() -> impl IntoView {
         match exportable {
             Ok(json_string) => {
                 console::log_1(&JsValue::from_str("Exporting!"));
-                export_text(&json_string);
+                export_text(&json_string, "application/json");
             }
             Err(e) => {
                 console::error_1(&format!("Failed to read text: {:?}", e).into());
