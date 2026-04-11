@@ -35,6 +35,7 @@ use wasm_bindgen_futures::spawn_local;
 use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 
 const EXPORT_FILENAME: &str = "data.json";
+const EXPORT_MIMETYPE: &str = "application/json";
 
 fn copy_text(x: &str) {
     let text_to_copy = x.to_string();
@@ -56,8 +57,9 @@ fn copy_text(x: &str) {
     });
 }
 
-fn export_text(x: &str, mime_type: &str) -> Result<(), JsValue> {
-    let blob = Blob::new_with_options(x, Some(mime_type));
+/// Export the supplied text to a file.
+fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
+    let blob = Blob::new_with_options(x, Some(mimetype));
     let object_url = ObjectUrl::from(blob);
 
     let window = web_sys::window().ok_or("no window found")?;
@@ -67,9 +69,8 @@ fn export_text(x: &str, mime_type: &str) -> Result<(), JsValue> {
     match link.dyn_into::<HtmlAnchorElement>() {
         Ok(link) => {
             link.set_href(object_url.as_ref());
-            link.set_download(EXPORT_FILENAME);
+            link.set_download(filename);
             link.click();
-
             link.remove();
 
             Ok(())
@@ -183,7 +184,7 @@ pub fn List() -> impl IntoView {
         match exportable {
             Ok(json_string) => {
                 console::log_1(&JsValue::from_str("Exporting!"));
-                if let Err(x) = export_text(&json_string, "application/json") {
+                if let Err(x) = export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE) {
                     console::error_1(&format!("could not export: {:?}", x).into());
                 }
             }
