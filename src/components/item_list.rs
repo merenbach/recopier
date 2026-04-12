@@ -66,13 +66,6 @@ let my_anchor = html::a()
     .child("Visit Leptos");
  */
 
-fn export(exportable: &BTreeMap<Uuid, Clipping>) -> Result<(), JsValue> {
-    console::log_1(&JsValue::from_str("Exporting!"));
-    let json_string = serde_json::to_string(exportable)
-        .map_err(|e| format!("could not convert to JSON: {:?}", e))?;
-    export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE)
-}
-
 fn create_link() -> Result<HtmlAnchorElement, JsValue> {
     get_document()?
         .create_element("a")
@@ -94,6 +87,13 @@ fn export_text(x: &str, filename: &str, mimetype: &str) -> Result<(), JsValue> {
     link.remove();
 
     Ok(())
+}
+
+fn export(exportable: &BTreeMap<Uuid, Clipping>) -> Result<(), JsValue> {
+    console::log_1(&JsValue::from_str("Exporting!"));
+    let json_string = serde_json::to_string(exportable)
+        .map_err(|e| format!("could not convert to JSON: {:?}", e))?;
+    export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE)
 }
 
 /// A List representing the contents of the clipboard manager.
@@ -165,7 +165,7 @@ pub fn List() -> impl IntoView {
     let on_hide_all = move |_| set_state.update(|s| s.hide_all());
     let on_show_all = move |_| set_state.update(|s| s.show_all());
 
-    let on_clear_hidden_items = move |_| set_state.update(|s| s.delete_hidden());
+    let on_clear_hidden_items = move |_| set_state.update(|s| s.delete_all_hidden());
 
     let count_entries = move || {
         state
@@ -202,10 +202,9 @@ pub fn List() -> impl IntoView {
     };
 
     let on_paste_item = move |_| {
+        let clipboard = get_clipboard().expect("could not get a clipboard");
+
         spawn_local(async move {
-            let window = window().expect("should have a window in this context");
-            let navigator = window.navigator();
-            let clipboard = navigator.clipboard();
             let promise = clipboard.read_text();
 
             // Await the promise result
@@ -227,12 +226,12 @@ pub fn List() -> impl IntoView {
     };
 
     let on_delete_item = move |id: &Uuid| {
-        set_state.update(|s| s.delete_one(&id));
+        set_state.update(|s| _ = s.delete_one(&id));
     };
 
     let on_touch_item = move |id: &Uuid| {
         set_state.update(|s| {
-            if let Some(mut x) = s.items.remove(&id) {
+            if let Some(x) = s.items.remove(&id) {
                 _ = s.items.insert(Uuid::now_v7(), x);
             }
         });

@@ -29,21 +29,13 @@ impl Clipping {
         }
     }
 
-    pub fn is_hidden(&self) -> bool {
-        self.hidden_at.is_some()
-    }
-
-    pub fn hide(&mut self) {
-        self.hidden_at = Some(Utc::now())
-    }
-
-    pub fn show(&mut self) {
-        self.hidden_at = None
-    }
-
     pub fn created_at_timestamp(&self) -> String {
         self.created_at
             .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    }
+
+    pub fn is_hidden(&self) -> bool {
+        self.hidden_at.is_some()
     }
 
     pub fn hidden_at_timestamp(&self) -> Option<String> {
@@ -52,6 +44,16 @@ impl Clipping {
         } else {
             None
         }
+    }
+
+    /// Hide this clipping.
+    pub fn hide(&mut self) {
+        self.hidden_at = Some(Utc::now())
+    }
+
+    /// Show this clipping.
+    pub fn show(&mut self) {
+        self.hidden_at = None
     }
 }
 
@@ -67,6 +69,10 @@ pub struct AppState {
 }
 
 impl AppState {
+    // pub fn items_json(self) -> Result<String, Error> {
+    //     serde_json::to_string(&self.items).map_err(|e| "could not export")
+    // }
+
     pub fn filtered(self) -> Vec<(Uuid, Clipping)> {
         let items = self
             .items
@@ -96,23 +102,36 @@ impl AppState {
         // self.items.dedup_by_key(|x| x.text); // not so useful with retain() call above
     }
 
-    pub fn delete_one(&mut self, id: &Uuid) {
-        _ = self.items.remove(&id);
+    /// Delete all hidden clippings.
+    pub fn delete_all_hidden(&mut self) {
+        self.items.retain(|_, x| !x.is_hidden())
     }
 
+    /// Delete a clipping matching the given UUID.
+    /// Returns a boolean indicating whether a clipping was found to delete.
+    pub fn delete_one(&mut self, id: &Uuid) -> bool {
+        self.items.remove(&id).is_some()
+    }
+
+    /// Hide all clippings.
     pub fn hide_all(&mut self) {
         for x in self.items.values_mut() {
             x.hide()
         }
     }
 
+    /// Show all clippings.
     pub fn show_all(&mut self) {
         for x in self.items.values_mut() {
             x.show()
         }
     }
 
-    pub fn delete_hidden(&mut self) {
-        self.items.retain(|_, x| !x.is_hidden())
-    }
+    // /// Touch an item to update its Uuid.
+    // TODO: shouldn't this replace created at?
+    // pub fn touch(&mut self, id: &Uuid) {
+    //     if let Some(x) = self.items.remove(&id) {
+    //         _ = self.items.insert(Uuid::now_v7(), x);
+    //     }
+    // }
 }
