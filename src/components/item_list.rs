@@ -108,9 +108,6 @@ pub fn List() -> impl IntoView {
         }
     };
 
-    let on_hide_item = move |id: &Uuid| set_state.update(|s| _ = s.hide_one(&id));
-    let on_show_item = move |id: &Uuid| set_state.update(|s| _ = s.show_one(&id));
-
     let on_dispose = move |_| {
         delete_state();
     };
@@ -150,7 +147,9 @@ pub fn List() -> impl IntoView {
     };*/
 
     let on_hide_all = move |_| set_state.update(|s| s.hide_all());
+    let on_hide_one = move |id: &Uuid| set_state.update(|s| _ = s.hide_one(&id));
     let on_show_all = move |_| set_state.update(|s| s.show_all());
+    let on_show_one = move |id: &Uuid| set_state.update(|s| _ = s.show_one(&id));
 
     let on_clear_hidden_items = move |_| set_state.update(|s| s.delete_all_hidden());
 
@@ -392,7 +391,7 @@ pub fn List() -> impl IntoView {
                                     fallback=move || {
                                         view! {
                                             <li>
-                                                <button on:click=move |_| on_hide_item(
+                                                <button on:click=move |_| on_hide_one(
                                                     &item_id,
                                                 )>"Hide"</button>
                                             </li>
@@ -412,7 +411,7 @@ pub fn List() -> impl IntoView {
                                     }
                                 >
                                     <li>
-                                        <button on:click=move |_| on_show_item(
+                                        <button on:click=move |_| on_show_one(
                                             &item_id,
                                         )>"Show"</button>
                                     </li>
