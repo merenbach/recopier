@@ -146,12 +146,12 @@ pub fn List() -> impl IntoView {
         copy_text(&text_to_cut);
     };*/
 
+    let on_delete_one = move |id: &Uuid| set_state.update(|s| _ = s.delete_one(&id));
+    let on_delete_all_hidden = move |_| set_state.update(|s| s.delete_all_hidden());
     let on_hide_all = move |_| set_state.update(|s| s.hide_all());
     let on_hide_one = move |id: &Uuid| set_state.update(|s| _ = s.hide_one(&id));
     let on_show_all = move |_| set_state.update(|s| s.show_all());
     let on_show_one = move |id: &Uuid| set_state.update(|s| _ = s.show_one(&id));
-
-    let on_clear_hidden_items = move |_| set_state.update(|s| s.delete_all_hidden());
 
     let count_entries = move || {
         state
@@ -209,10 +209,6 @@ pub fn List() -> impl IntoView {
                 Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
             }
         });
-    };
-
-    let on_delete_item = move |id: &Uuid| {
-        set_state.update(|s| _ = s.delete_one(&id));
     };
 
     let on_touch_item = move |id: &Uuid| {
@@ -417,7 +413,7 @@ pub fn List() -> impl IntoView {
                                     </li>
 
                                     <li>
-                                        <button on:click=move |_| on_delete_item(
+                                        <button on:click=move |_| on_delete_one(
                                             &item_id,
                                         )>"Delete"</button>
                                     </li>
@@ -519,7 +515,7 @@ pub fn List() -> impl IntoView {
                         </dialog>
                     </li>
                     <li>
-                        <button on:click=on_clear_hidden_items prop:disabled=is_empty_hidden>
+                        <button on:click=on_delete_all_hidden prop:disabled=is_empty_hidden>
                             "Clear hidden"
                         </button>
                     </li>
