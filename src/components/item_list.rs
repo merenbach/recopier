@@ -37,24 +37,21 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
 
-fn copy_text(x: &str) -> Result<(), JsValue> {
-    let y = x.to_string();
+/// Copy text to the clipboard.
+async fn copy_text(x: &str) -> Result<(), JsValue> {
     let clipboard = get_clipboard()?;
-
-    spawn_local(async move {
-        // The write_text method returns a Promise, which is converted to a JsFuture
-        let promise = clipboard.write_text(&y);
-
-        // Await the promise result
-        match JsFuture::from(promise).await {
-            Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
-            // Ok(_) => console::log_1(&format!("Copied text to clipboard: {}", &text_to_copy).into()),
-            Err(err) => console::error_1(&format!("Failed to copy text: {:?}", err).into()),
-        }
-    });
-
+    let promise = clipboard.write_text(&x);
+    JsFuture::from(promise).await?;
     Ok(())
 }
+
+/*
+       match JsFuture::from(promise).await {
+           Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
+           // Ok(_) => console::log_1(&format!("Copied text to clipboard: {}", &text_to_copy).into()),
+           Err(err) => console::error_1(&format!("Failed to copy text: {:?}", err).into()),
+       }
+*/
 
 /* oooof can we do this instead??
 use leptos::html;
@@ -103,10 +100,13 @@ pub fn List() -> impl IntoView {
 
     let on_copy_item = move |id: &Uuid| {
         if let Some(item) = state.get().items.get(&id) {
-            match copy_text(&item.text) {
-                Ok(_) => console::log_1(&JsValue::from_str("Copied!")),
-                Err(e) => console::error_1(&format!("Failed to copy: {:?}", e).into()),
-            }
+            let item_text = item.text.to_string();
+            spawn_local(async move {
+                match copy_text(&item_text).await {
+                    Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
+                    Err(e) => console::error_1(&format!("Failed to copy: {:?}", e).into()),
+                }
+            });
         }
     };
 
