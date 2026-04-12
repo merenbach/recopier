@@ -4,14 +4,14 @@ use web_sys::{Clipboard, Document, Window, window};
 
 /// Get the window or return an error.
 fn get_window() -> Result<Window, JsValue> {
-    window().ok_or_else(|| JsValue::from("no window found"))
+    window().ok_or_else(|| "no window found".into())
 }
 
 /// Get the window.document or return an error.
 pub fn get_document() -> Result<Document, JsValue> {
     get_window()?
         .document()
-        .ok_or_else(|| JsValue::from("no window.document found"))
+        .ok_or_else(|| "no window.document found".into())
 }
 
 /// Get the window.navigator.clipboard or return an error.
@@ -26,7 +26,7 @@ pub async fn get_clipboard_text() -> Result<String, JsValue> {
     let promise = clipboard.read_text();
     let x = JsFuture::from(promise).await?;
     x.as_string()
-        .ok_or_else(|| JsValue::from("could not read text from clipboard"))
+        .ok_or_else(|| "could not read text from clipboard".into())
 }
 
 /// Set clipboard text contents.
