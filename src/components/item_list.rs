@@ -108,21 +108,8 @@ pub fn List() -> impl IntoView {
         }
     };
 
-    let on_hide_item = move |id: &Uuid| {
-        set_state.update(|s| {
-            if let Some(x) = s.items.get_mut(&id) {
-                x.hide()
-            }
-        })
-    };
-
-    let on_show_item = move |id: &Uuid| {
-        set_state.update(|s| {
-            if let Some(x) = s.items.get_mut(&id) {
-                x.show()
-            }
-        })
-    };
+    let on_hide_item = move |id: &Uuid| set_state.update(|s| _ = s.hide_one(&id));
+    let on_show_item = move |id: &Uuid| set_state.update(|s| _ = s.show_one(&id));
 
     let on_dispose = move |_| {
         delete_state();

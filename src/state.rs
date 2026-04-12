@@ -120,10 +120,32 @@ impl AppState {
         }
     }
 
+    /// Hide one clipping.
+    /// Returns `true` if a clipping was found, `false` otherwise.
+    pub fn hide_one(&mut self, id: &Uuid) -> bool {
+        if let Some(x) = self.items.get_mut(&id) {
+            x.hide();
+            true
+        } else {
+            false
+        }
+    }
+
     /// Show all clippings.
     pub fn show_all(&mut self) {
         for x in self.items.values_mut() {
             x.show()
+        }
+    }
+
+    /// Show one clipping.
+    /// Returns `true` if a clipping was found, `false` otherwise.
+    pub fn show_one(&mut self, id: &Uuid) -> bool {
+        if let Some(x) = self.items.get_mut(&id) {
+            x.show();
+            true
+        } else {
+            false
         }
     }
 
