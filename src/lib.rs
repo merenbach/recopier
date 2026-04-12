@@ -20,6 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.use leptos::prelude::*;
 
+#![deny(unused_results)]
+
 use leptos::prelude::*;
 use leptos_meta::*;
 use leptos_router::{components::*, path};

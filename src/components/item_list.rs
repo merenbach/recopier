@@ -37,8 +37,6 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
 
-// TODO: #![deny(unused_results)]
-
 /*
        match JsFuture::from(promise).await {
            Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
