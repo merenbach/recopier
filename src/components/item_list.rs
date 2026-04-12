@@ -21,7 +21,7 @@
 // SOFTWARE.
 
 use crate::state::{AppState, Clipping};
-use crate::utils::{get_clipboard, get_document};
+use crate::utils::{get_clipboard_text, get_document, set_clipboard_text};
 use gloo_file::futures::{read_as_bytes, read_as_text};
 use gloo_file::{Blob, FileList, ObjectUrl};
 use leptos::prelude::codee::string::JsonSerdeCodec;
@@ -37,13 +37,7 @@ use web_sys::{FileReader, HtmlAnchorElement, HtmlInputElement, console, window};
 const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
 
-/// Copy text to the clipboard.
-async fn copy_text(x: &str) -> Result<(), JsValue> {
-    let clipboard = get_clipboard()?;
-    let promise = clipboard.write_text(&x);
-    JsFuture::from(promise).await?;
-    Ok(())
-}
+// TODO: #![deny(unused_results)]
 
 /*
        match JsFuture::from(promise).await {
@@ -102,12 +96,27 @@ pub fn List() -> impl IntoView {
         if let Some(item) = state.get().items.get(&id) {
             let item_text = item.text.to_string();
             spawn_local(async move {
-                match copy_text(&item_text).await {
+                match set_clipboard_text(&item_text).await {
                     Ok(_) => console::log_1(&JsValue::from_str("Text copied to clipboard!")),
                     Err(e) => console::error_1(&format!("Failed to copy: {:?}", e).into()),
                 }
             });
         }
+    };
+
+    let on_paste_item = move |_| {
+        spawn_local(async move {
+            match get_clipboard_text().await {
+                Ok(x) => {
+                    console::log_1(&JsValue::from_str("Text read from clipboard!"));
+                    set_state.update(|s| {
+                        let trimmed = if s.trim_spaces { x.trim() } else { &x };
+                        s.add(trimmed)
+                    })
+                }
+                Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
+            }
+        });
     };
 
     let on_dispose = move |_| {
@@ -187,30 +196,6 @@ pub fn List() -> impl IntoView {
     let on_export_items = move |_| match export(&state.get().items) {
         Ok(_) => console::log_1(&JsValue::from_str("Exported!")),
         Err(e) => console::error_1(&format!("Failed to export: {:?}", e).into()),
-    };
-
-    let on_paste_item = move |_| {
-        let clipboard = get_clipboard().expect("could not get a clipboard");
-
-        spawn_local(async move {
-            let promise = clipboard.read_text();
-
-            // Await the promise result
-            match JsFuture::from(promise).await {
-                Ok(x) => {
-                    console::log_1(&JsValue::from_str("Text read from clipboard!"));
-                    if let Some(pasted) = x.as_string() {
-                        let trimmed = if state.with(|s| s.trim_spaces) {
-                            pasted.trim()
-                        } else {
-                            &pasted
-                        };
-                        set_state.update(|s| s.add(trimmed));
-                    }
-                }
-                Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
-            }
-        });
     };
 
     let on_touch_item = move |id: &Uuid| {

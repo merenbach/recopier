@@ -23,8 +23,8 @@ wasm-bindgen-futures = "0.4.64"
 web-sys = { version = "0.3", features = [
     "BlobPropertyBag",
     "Clipboard",
-    "HtmlAnchorElement",
     "Document",
+    "HtmlAnchorElement",
     "Navigator",
     "Window",
 ] }
