@@ -107,10 +107,7 @@ pub fn List() -> impl IntoView {
             match get_clipboard_text().await {
                 Ok(x) => {
                     console::log_1(&JsValue::from_str("Text read from clipboard!"));
-                    set_state.update(|s| {
-                        let trimmed = if s.trim_spaces { x.trim() } else { &x };
-                        s.add(trimmed)
-                    })
+                    set_state.update(|s| s.add_one(&x, s.trim_spaces))
                 }
                 Err(err) => console::error_1(&format!("Failed to read text: {:?}", err).into()),
             }

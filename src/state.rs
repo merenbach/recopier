@@ -86,15 +86,17 @@ impl AppState {
         }
     }
 
-    /// Add a new clipping with the given string.
+    /// Add a new clipping with the given string, optionally trimming spaces.
     /// Add will replace any existing clippings with the same contents.
-    pub fn add(&mut self, x: &str) {
-        if x.is_empty() {
+    pub fn add_one(&mut self, x: &str, trim: bool) {
+        let trimmed = if trim { x.trim() } else { &x };
+
+        if trimmed.is_empty() {
             return;
         }
 
-        let item = Clipping::new(&x);
-        self.items.retain(|_, y| y.text != x);
+        let item = Clipping::new(&trimmed);
+        self.items.retain(|_, y| y.text != trimmed);
         // _ = self.items.push(item);
         _ = self.items.insert(Uuid::now_v7(), item);
 
