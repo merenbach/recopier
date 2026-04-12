@@ -20,7 +20,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.use leptos::prelude::*;
 
-#![deny(unused_results)]
+#![forbid(non_ascii_idents, unsafe_code, unused_results)]
+#![forbid(
+    redundant_imports,
+    // unused_extern_crates,
+    unused_import_braces,
+    unused_lifetimes,
+    unstable_features
+)]
+// #![deny(closure_returning_async_block)]
 
 use leptos::prelude::*;
 use leptos_meta::*;
