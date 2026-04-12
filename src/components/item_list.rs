@@ -38,13 +38,12 @@ const EXPORT_FILENAME: &str = "data.json";
 const EXPORT_MIMETYPE: &str = "application/json";
 
 fn copy_text(x: &str) -> Result<(), JsValue> {
-    let text_to_copy = x.to_string();
-
+    let y = x.to_string();
     let clipboard = get_clipboard()?;
 
     spawn_local(async move {
         // The write_text method returns a Promise, which is converted to a JsFuture
-        let promise = clipboard.write_text(&text_to_copy);
+        let promise = clipboard.write_text(&y);
 
         // Await the promise result
         match JsFuture::from(promise).await {
@@ -104,7 +103,10 @@ pub fn List() -> impl IntoView {
 
     let on_copy_item = move |id: &Uuid| {
         if let Some(item) = state.get().items.get(&id) {
-            copy_text(&item.text);
+            match copy_text(&item.text) {
+                Ok(_) => console::log_1(&JsValue::from_str("Copied!")),
+                Err(e) => console::error_1(&format!("Failed to copy: {:?}", e).into()),
+            }
         }
     };
 
