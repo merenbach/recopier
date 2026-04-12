@@ -1,18 +1,22 @@
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{Clipboard, Document, window};
+use web_sys::{Clipboard, Document, Window, window};
+
+/// Get the window or return an error.
+fn get_window() -> Result<Window, JsValue> {
+    window().ok_or_else(|| JsValue::from("no window found"))
+}
 
 /// Get the window.document or return an error.
 pub fn get_document() -> Result<Document, JsValue> {
-    window()
-        .ok_or_else(|| JsValue::from("no window found"))?
+    get_window()?
         .document()
-        .ok_or_else(|| JsValue::from("no document found"))
+        .ok_or_else(|| JsValue::from("no window.document found"))
 }
 
 /// Get the window.navigator.clipboard or return an error.
 fn get_clipboard() -> Result<Clipboard, JsValue> {
-    let window = window().ok_or_else(|| JsValue::from("no window found"))?;
+    let window = get_window()?;
     Ok(window.navigator().clipboard())
 }
 
