@@ -67,20 +67,10 @@ let my_anchor = html::a()
  */
 
 fn export(exportable: &BTreeMap<Uuid, Clipping>) -> Result<(), JsValue> {
-    let exportable = serde_json::to_string(exportable);
-    match exportable {
-        Ok(json_string) => {
-            console::log_1(&JsValue::from_str("Exporting!"));
-            if let Err(x) = export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE) {
-                console::error_1(&format!("could not export: {:?}", x).into());
-            }
-        }
-        Err(e) => {
-            console::error_1(&format!("Failed to read text: {:?}", e).into());
-        }
-    };
-
-    Ok(())
+    console::log_1(&JsValue::from_str("Exporting!"));
+    let json_string = serde_json::to_string(exportable)
+        .map_err(|e| format!("could not convert to JSON: {:?}", e))?;
+    export_text(&json_string, EXPORT_FILENAME, EXPORT_MIMETYPE)
 }
 
 fn create_link() -> Result<HtmlAnchorElement, JsValue> {
@@ -207,7 +197,7 @@ pub fn List() -> impl IntoView {
     };
 
     let on_export_items = move |_| match export(&state.get().items) {
-        Ok(_) => console::log_1(&JsValue::from_str("Exporting!")),
+        Ok(_) => console::log_1(&JsValue::from_str("Exported!")),
         Err(e) => console::error_1(&format!("Failed to export: {:?}", e).into()),
     };
 
